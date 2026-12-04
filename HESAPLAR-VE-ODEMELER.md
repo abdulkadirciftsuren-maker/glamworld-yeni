@@ -118,6 +118,8 @@
 - **5 Kas 2026:** Aramalar + Gloxoo durdu → kontrol: Hetzner sunucusu çalışıyor, LiveKit OK, Cloudflare köprüsü OK. Arama sorunu PARA DEĞİL: telefon uygulamasında karşının görüntüsü duraklıyordu (izin penceresi) → B437 ile düzeltildi. Anthropic/Gemini bakiyesi henüz kontrol edilmedi.
 - **Hızlı test (Gloxoo köprüsü):** tarayıcıda `https://gloxorg-ai.abdulkadirciftsuren.workers.dev` → `{"metin":"","hata":"Sadece POST"}` yazıyorsa köprü çalışıyor; "Error 1027" çıkarsa Cloudflare günlük sınırı dolmuş.
 
+- **4 Ara 2026:** Google Play e-postası — 1 Ocak 2027'den itibaren uygulama içi satışlar için yeni vergi kategorileri (PTC: SAAS_IAP, GAMES_*; sadece ABD satışları). **Bizi etkilemiyor:** GLOXORG Play'de ücretsiz, Play üzerinden satılan ürün/abonelik YOK. İleride ücretli ders/hediye/üyelik Play'de satılırsa ürünlerin vergi kategorisi Play Console'da seçilir (vergi danışmanına sorulur).
+
 ## 🌐 Dokumenten.com (11 Kas 2026)
 - Kullanıcı AI Danışma Ofisi projesi için **Dokumenten.com** alan adını aldı.
 - **Kullanıcının BÜTÜN alan adları Namecheap'te** (11 Kas 2026, kullanıcı söyledi): Dokumenten.com, fincanla.com, bebelumo.com vb. Yenileme tarihleri Namecheap hesabında (Domain List) görünür — tarihler henüz buraya yazılmadı; kart/şifre bilgisi YAZILMAZ.
