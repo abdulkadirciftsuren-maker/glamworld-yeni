@@ -588,7 +588,8 @@ const AIPANEL = {
   devam: { tr: "Devam", en: "Resume", de: "Weiter", fr: "Reprendre", es: "Continuar", it: "Riprendi", pt: "Continuar", ru: "Продолжить", uk: "Продовжити", ar: "متابعة", zh: "继续", ja: "再開", hi: "जारी रखें" },
   sus: { tr: "Sus", en: "Stop", de: "Aus", fr: "Stop", es: "Parar", it: "Basta", pt: "Parar", ru: "Стоп", uk: "Стоп", ar: "إسكات", zh: "停止", ja: "止める", hi: "बंद" },
   galeri: { tr: "Galeriye kaydet", en: "Save to gallery", de: "In Galerie speichern", fr: "Enregistrer dans la galerie", es: "Guardar en galería", it: "Salva in galleria", pt: "Salvar na galeria", ru: "Сохранить в галерею", uk: "Зберегти в галерею", ar: "حفظ في المعرض", zh: "保存到相册", ja: "ギャラリーに保存", hi: "गैलरी में सहेजें" },
-  gonder: { tr: "Gönder (WhatsApp…)", en: "Send (WhatsApp…)", de: "Senden (WhatsApp…)", fr: "Envoyer (WhatsApp…)", es: "Enviar (WhatsApp…)", it: "Invia (WhatsApp…)", pt: "Enviar (WhatsApp…)", ru: "Отправить (WhatsApp…)", uk: "Надіслати (WhatsApp…)", ar: "إرسال (واتساب…)", zh: "发送（WhatsApp…）", ja: "送信（WhatsApp…）", hi: "भेजें (WhatsApp…)" },
+  // 4 Ara: "(WhatsApp…)" yazısı "sadece WhatsApp'a mı?" diye yanlış anlaşıldı → her uygulamaya gittiği açıkça yazılır
+  gonder: { tr: "Gönder (her yere)", en: "Send (any app)", de: "Senden (jede App)", fr: "Envoyer (toute appli)", es: "Enviar (cualquier app)", it: "Invia (qualsiasi app)", pt: "Enviar (qualquer app)", ru: "Отправить (куда угодно)", uk: "Надіслати (будь-куди)", ar: "إرسال (أي تطبيق)", zh: "发送（任意应用）", ja: "送信（どのアプリにも）", hi: "भेजें (किसी भी ऐप में)" },
   gloxPaylas: { tr: "GLOXORG'da paylaş", en: "Post on GLOXORG", de: "Auf GLOXORG teilen", fr: "Publier sur GLOXORG", es: "Publicar en GLOXORG", it: "Pubblica su GLOXORG", pt: "Publicar no GLOXORG", ru: "Опубликовать в GLOXORG", uk: "Опублікувати в GLOXORG", ar: "انشر على GLOXORG", zh: "发布到 GLOXORG", ja: "GLOXORGに投稿", hi: "GLOXORG पर पोस्ट करें" },
 };
 function pl(dil, key) { const o = AIPANEL[key]; return (o && (o[dil] || o.en)) || ""; }

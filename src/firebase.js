@@ -333,10 +333,14 @@ function _pcmToWav(base64Pcm, mimeType) {
     return "data:audio/wav;base64," + btoa(out);
   } catch (e) { return ""; }
 }
-async function _sesDene(backend, metin, sesAdi) {
+// SES MODELLERİ (4 Ara 2026): Google "gemini-2.5-flash-preview-tts"i 18 Aralık 2026'da KAPATIYOR (e-posta 20 Kas) →
+// yerine "gemini-3.8-flash-tts". Yeni model ÖNCE denenir; 18 Aralık'a kadar eski model YEDEK (Gloxoo susmasın).
+// ⚠️ 18 Aralık'tan sonra eski adı bu listeden SİL (kapanan modele boşuna istek gitmesin).
+const SES_MODELLERI = ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"];
+async function _sesDene(backend, metin, sesAdi, modelAdi) {
   const ai = getAI(app, { backend });
   const model = getGenerativeModel(ai, {
-    model: "gemini-2.5-flash-preview-tts",
+    model: modelAdi,
     generationConfig: {
       responseModalities: [ResponseModality.AUDIO],
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: sesAdi || "Aoede" } } },
@@ -358,12 +362,17 @@ export async function gloxooSesUret(metin, dil, sesAdi) {
   if (!metin || !String(metin).trim()) return { hata: "bos metin" };
   const yollar = [{ ad: "Gemini", yap: () => new GoogleAIBackend() }, { ad: "Vertex", yap: () => new VertexAIBackend() }];
   const hatalar = [];
-  for (const y of yollar) {
-    try {
-      let bk; try { bk = y.yap(); } catch (e) { hatalar.push(y.ad + ":kurulamadi"); continue; }
-      const url = await _sesDene(bk, metin, sesAdi);
-      if (url) return { dataUrl: url };
-    } catch (e) { hatalar.push(y.ad + ": " + _hataMetni(e)); }
+  // Son ÇALIŞAN model önce denenir (telefonda hatırlanır) → her seferinde boşuna bekleme olmaz
+  let calisan = ""; try { calisan = localStorage.getItem("gw_ses_model") || ""; } catch (e) {}
+  const modeller = SES_MODELLERI.includes(calisan) ? [calisan, ...SES_MODELLERI.filter((m) => m !== calisan)] : SES_MODELLERI;
+  for (const modelAdi of modeller) {
+    for (const y of yollar) {
+      try {
+        let bk; try { bk = y.yap(); } catch (e) { hatalar.push(y.ad + ":kurulamadi"); continue; }
+        const url = await _sesDene(bk, metin, sesAdi, modelAdi);
+        if (url) { try { localStorage.setItem("gw_ses_model", modelAdi); } catch (e) {} return { dataUrl: url, model: modelAdi }; }
+      } catch (e) { hatalar.push(modelAdi + "/" + y.ad + ": " + _hataMetni(e)); }
+    }
   }
   return { hata: (hatalar.join("  ||  ") || "bilinmeyen hata").slice(0, 500) };
 }
