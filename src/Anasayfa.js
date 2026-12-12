@@ -2174,7 +2174,10 @@ export default function Anasayfa({ pro = false }) {
       } catch (e) {} finally { bakiyor = false; }
     };
     const gitti = () => { if (!arkadaZaman) arkadaZaman = Date.now(); };
-    const geldi = () => { const z = arkadaZaman; arkadaZaman = 0; if (z && Date.now() - z > 20000) bak(); };
+    // 13 Ara: Dokumentem gibi DIŞ bir siteye gidip DÖNÜNCE sayfa ASLA yenilenmez (kullanıcı: "geri gelirken sayfa hep yeniden
+    //   yükleniyor") — dış bağlantıya basılınca sessionStorage "gwDisDonus" zamanı yazılır; 3 saat içindeki dönüşlerde sürüm bakılmaz.
+    const disDonus = () => { try { return Date.now() - Number(sessionStorage.getItem("gwDisDonus") || 0) < 3 * 60 * 60 * 1000; } catch (e) { return false; } };
+    const geldi = () => { const z = arkadaZaman; arkadaZaman = 0; if (z && Date.now() - z > 20000 && !disDonus()) bak(); };
     const gorunurluk = () => { if (document.hidden) gitti(); else geldi(); };
     const dokunus = () => { if (arkadaZaman) geldi(); }; // eski uygulama sürümü dönüşü haber vermez → ilk dokunuşta bak
     document.addEventListener("visibilitychange", gorunurluk);

@@ -49,6 +49,8 @@ export default function DokumentemSerit({ dil }) {
   const dkDil = DK_DILLER.includes(d) ? d : "en"; // Dokumentem'de olmayan dil (it, ja) → İngilizce
   const adres = "https://dokumentem.com/" + dkDil + "/?kaynak=gloxorg";
   const tikla = (e) => {
+    // Dönüşte GLOXORG kendini YENİLEMESİN (Anasayfa otomatik güncelleme bu işarete bakar)
+    try { sessionStorage.setItem("gwDisDonus", String(Date.now())); } catch (x) {}
     try {
       const k = window.AndroidGlox;
       if (k && typeof k.disSekmeAc === "function" && k.disSekmeAc("https://dokumentem.com/" + dkDil + "/?kaynak=gloxorg-app")) e.preventDefault();
