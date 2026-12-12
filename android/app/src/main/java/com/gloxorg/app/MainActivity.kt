@@ -246,6 +246,8 @@ class MainActivity : Activity() {
         if (intent != null) setIntent(intent)
         girisDonusu(intent)
         aramaGirisi(intent)
+        // gloxorg://geri (Dokumentem'den dönüş): singleTask ile üstteki tarayıcı penceresi zaten kapandı; sayfaya DOKUNMA
+        if (intent?.data?.scheme == "gloxorg" && intent.data?.host == "geri") intent.data = null
     }
 
     // ===== 📞 TELEFONUN KENDİ ZİL SESİ =====
@@ -537,6 +539,15 @@ class MainActivity : Activity() {
                 }
                 true
             } catch (e: Exception) { false }
+        }
+
+        /** Dokumentem vb. dış siteyi GLOXORG'u KAPATMADAN üstte tarayıcı penceresinde aç (13 Ara: aynı pencerede açınca
+         *  GLOXORG kapanıyor, dönüşte baştan yükleniyordu). Güvenlik: sadece izinli adresler. */
+        @JavascriptInterface
+        fun disSekmeAc(url: String): Boolean {
+            if (!url.startsWith("https://dokumentem.com/") && !url.startsWith("https://wordifox.com/")) return false
+            runOnUiThread { try { ozelSekmeAc(url) } catch (e: Exception) {} }
+            return true
         }
 
         /** Sayfa "Yazdır" dedi: WebView'de window.print() ÇALIŞMAZ → telefonun yazıcı ekranını biz açarız

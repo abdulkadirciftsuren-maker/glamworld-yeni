@@ -53,6 +53,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="gloxorg" android:host="giris" />
             </intent-filter>
+            <!-- Dokumentem'deki "← GLOXORG'a dön" düğmesi: gloxorg://geri → üstteki tarayıcı penceresi kapanır, GLOXORG
+                 olduğu yerden ANINDA görünür (yeniden yüklenmez). 13 Ara. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="gloxorg" android:host="geri" />
+            </intent-filter>
         </activity>
 
         <!-- 📞 Anında açılan arama ekranı (kilitte de görünür, ekranı yakar; son uygulamalarda görünmez) -->

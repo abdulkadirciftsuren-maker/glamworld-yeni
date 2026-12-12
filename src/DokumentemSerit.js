@@ -1,7 +1,10 @@
 // GLOXORG akışında DOKUMENTEM reklam şeridi (13 Ara 2026, kullanıcı: "öncelik Dokumentem; GLOXORG'dan bağlantı/reklam şeridi").
 // Bilgiler Dokumentem Code'dan (12 Ara): adres https://dokumentem.com/<dil>/ ; diller tr de uk ru ar en es pt fr hi zh id ;
 // dil yoksa İngilizce. GLOXORG'dan gelen ziyaretçi sayılsın diye ?kaynak=gloxorg eklenir, rel="noreferrer" KONMAZ.
-// AYNI SEKMEDE açılır (yeni sekme yok) → telefonun/tarayıcının GERİ tuşu GLOXORG'a döndürür.
+// 13 Ara: aynı sekmede açınca GLOXORG kapanıyor, dönüşte baştan (geç) yükleniyordu → artık GLOXORG KAPANMAZ:
+//   • Telefon uygulaması: üstte tarayıcı penceresi (AndroidGlox.disSekmeAc), adres ?kaynak=gloxorg-app; Dokumentem'in
+//     "← GLOXORG'a dön" düğmesi gloxorg://geri ile pencereyi kapatır → GLOXORG ANINDA, olduğu yerden görünür.
+//   • Tarayıcı: YENİ SEKME (?kaynak=gloxorg); Dokumentem'in dönüş düğmesi sekmeyi kapatır, GLOXORG arkada açık durur.
 // Kurallar: kare köşeler (tam daire yok), siyah zemin yok, yazı kesilmez (satıra sarılır), marka adları çevrilmez.
 import "./DokumentemSerit.css";
 
@@ -45,8 +48,14 @@ export default function DokumentemSerit({ dil }) {
   const y = Y[d] || Y.en;
   const dkDil = DK_DILLER.includes(d) ? d : "en"; // Dokumentem'de olmayan dil (it, ja) → İngilizce
   const adres = "https://dokumentem.com/" + dkDil + "/?kaynak=gloxorg";
+  const tikla = (e) => {
+    try {
+      const k = window.AndroidGlox;
+      if (k && typeof k.disSekmeAc === "function" && k.disSekmeAc("https://dokumentem.com/" + dkDil + "/?kaynak=gloxorg-app")) e.preventDefault();
+    } catch (x) {}
+  };
   return (
-    <a className="dks" href={adres} dir={d === "ar" ? "rtl" : "ltr"}>
+    <a className="dks" href={adres} target="_blank" rel="noopener" onClick={tikla} dir={d === "ar" ? "rtl" : "ltr"}>
       <span className="dks-ust">
         <DokumentemAmblem />
         <span className="dks-marka notranslate" translate="no">DOKUMENTEM</span>
