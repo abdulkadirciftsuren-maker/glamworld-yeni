@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo, Fragment, Component, Suspense, lazy } from "react";
 import { createPortal } from "react-dom";
 import { dosyaVer } from "./dosyaVer";
+import { tebrikYaziBas, tebrikIstem, tekrarsizSec } from "./tebrikKart";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail } from "firebase/auth";
@@ -268,73 +269,7 @@ function GrupKare({ p, genis }) {
     </div>
   );
 }
-// TEBRİK POSTERİNE (Cuma/Bayram/Doğum günü/Geçmiş olsun/Yeni yıl) DOĞRU YAZIYI CANVAS İLE BAS. Resim üreticisi yazıyı
-// (özellikle Türkçe'yi) bozuyor ("Cumalar"->"Cumular"). Bu yüzden arka planı YAZISIZ üretip BAŞLIK + (biraz uzun) DUA/dileği
-// BURADA doğru harflerle, şık altın yazıyla üstüne basıyoruz. Alt yazı uzunsa SATIRLARA sarılır (kesilmez).
-function _tebrikYaziBas(dataUrl, baslik, altYazi) {
-  return new Promise((resolve) => {
-    try {
-      const img = new Image(); img.crossOrigin = "anonymous";
-      img.onload = () => {
-        try {
-          const W = img.naturalWidth || 1024, H = img.naturalHeight || 1024;
-          const c = document.createElement("canvas"); c.width = W; c.height = H;
-          const x = c.getContext("2d");
-          x.drawImage(img, 0, 0, W, H);
-          x.textAlign = "center"; x.textBaseline = "middle";
-          // ALT YAZIYI (dua/dilek) kelime kelime SATIRLARA sar
-          const f2 = Math.max(16, Math.round(W * 0.044));
-          x.font = "600 " + f2 + "px Georgia,serif";
-          const satirlar = [];
-          (altYazi ? altYazi.split(/\s+/).filter(Boolean) : []).forEach((w) => {
-            const dene = satirlar.length ? satirlar[satirlar.length - 1] + " " + w : w;
-            if (satirlar.length && x.measureText(dene).width > W * 0.86) satirlar.push(w);
-            else if (satirlar.length) satirlar[satirlar.length - 1] = dene; else satirlar.push(w);
-          });
-          const altN = Math.min(satirlar.length, 4);
-          // Okunurluk için alt bölgeye yumuşak KOYU KAHVE bant (siyah DEĞİL — anayasa); yazı yüksekliğine göre büyür
-          const bandY = H * (altN >= 3 ? 0.48 : altN >= 1 ? 0.55 : 0.62);
-          const g = x.createLinearGradient(0, bandY, 0, H);
-          // 27 Kas: bant hafifletildi (0.72 → 0.55) — resim soluk/karanlık görünmesin, yazı yine okunur (gölgeli)
-          g.addColorStop(0, "rgba(24,14,0,0)"); g.addColorStop(1, "rgba(24,14,0,0.55)");
-          x.fillStyle = g; x.fillRect(0, bandY, W, H - bandY);
-          // BAŞLIK — büyük şık altın; sığmıyorsa font küçülür (KESİLMEZ)
-          let f = Math.round(W * 0.086);
-          x.font = "700 " + f + "px Georgia,'Times New Roman',serif";
-          while (x.measureText(baslik).width > W * 0.9 && f > 20) { f -= 2; x.font = "700 " + f + "px Georgia,serif"; }
-          const bY = H * (altN >= 2 ? 0.66 : altN === 1 ? 0.72 : 0.80);
-          const yg = x.createLinearGradient(0, bY - f, 0, bY + f);
-          // Başlık rengi de HER KARTTA farklı (altın / beyaz-altın / gül altını / fildişi-turkuaz) — hep aynı görünmesin
-          const bR = tekrarsizSec("tebrik_baslikRenk", [["#fff3c4", "#ffd700", "#e6b422"], ["#ffffff", "#fff1b8", "#ffd34d"], ["#ffe4e1", "#ffb6a3", "#f08a6c"], ["#fffdf0", "#c8fff4", "#5fe0d0"]]);
-          yg.addColorStop(0, bR[0]); yg.addColorStop(0.5, bR[1]); yg.addColorStop(1, bR[2]);
-          x.shadowColor = "rgba(0,0,0,0.6)"; x.shadowBlur = Math.round(W * 0.02); x.shadowOffsetY = 2;
-          x.fillStyle = yg; x.fillText(baslik, W / 2, bY);
-          // ALT SATIRLAR (biraz uzun dua/dilek)
-          if (altN) {
-            x.font = "600 " + f2 + "px Georgia,serif"; x.fillStyle = "#ffe9a8"; x.shadowBlur = Math.round(W * 0.012);
-            let ay = bY + f * 0.78;
-            for (let i = 0; i < altN; i++) { x.fillText(satirlar[i], W / 2, ay); ay += f2 * 1.38; }
-          }
-          resolve(c.toDataURL("image/jpeg", 0.92));
-        } catch (e) { resolve(dataUrl); }
-      };
-      img.onerror = () => resolve(dataUrl);
-      img.src = dataUrl;
-    } catch (e) { resolve(dataUrl); }
-  });
-}
-// TEKRARSIZ SEÇİM (27 Kas, kullanıcı: "cuma resmi hep aynı soluk renk ve aynı yazı"): son seçilenler telefonda hatırlanır,
-// listenin yarısı kadar son seçim tekrar seçilmez → art arda aynı sahne/yazı/renk GELMEZ.
-function tekrarsizSec(anahtar, dizi) {
-  if (!dizi || !dizi.length) return undefined;
-  let son = [];
-  try { son = JSON.parse(localStorage.getItem("gw_tekrarsiz_" + anahtar) || "[]"); } catch (e) {}
-  const yasak = new Set(son.slice(-Math.floor(dizi.length / 2)));
-  const adaylar = dizi.map((_, i) => i).filter((i) => !yasak.has(i));
-  const i = (adaylar.length ? adaylar : dizi.map((_, j) => j))[Math.floor(Math.random() * (adaylar.length || dizi.length))];
-  try { localStorage.setItem("gw_tekrarsiz_" + anahtar, JSON.stringify([...son, i].slice(-12))); } catch (e) {}
-  return dizi[i];
-}
+// TEBRİK KARTI ÇİZİMİ (yazıyı canvas ile basma, düzenler, tekrarsız seçim) → src/tebrikKart.js (12 Ara yeniden tasarım)
 // Her tebrik resminde FARKLI, CANLI renk teması (soluk olmasın)
 const TEBRIK_RENKLER = [
   "dominant colors: radiant sunrise gold, coral and warm peach",
@@ -376,6 +311,13 @@ const TEBRIK = {
         { b: "Huzurlu Cumalar", a: "Cumanın nuru evinizi aydınlatsın; kalbinizdeki tüm güzel dilekler hayırlısıyla gerçekleşsin." },
         { b: "Bereketli Cumalar", a: "Bugün açılan ellerin hiçbiri boş dönmesin; size ve ailenize sağlık, huzur ve bolluk dilerim." },
         { b: "Cuma Mübarek", a: "Rabbim yüreğinizi sevgiyle, ömrünüzü hayırla, yolunuzu nurla doldursun. Hayırlı cumalar dostlar." },
+        // 12 Ara: SATIR SATIR uzun dualar (s) — *yıldızlı* kelimeler kartta eğik ve vurgu renginde yazılır
+        { b: "Hayırlı Cumalar", s: ["Rabbim;", "*Gönlünüze* huzur,", "*Evinize* bereket,", "*Bedeninize* sağlık,", "*Rızkınıza* bolluk versin.", "Dualarınız kabul, yolunuz nur olsun."] },
+        { b: "Hayırlı Cumalar", s: ["*Sabret!* Sonu selamettir.", "*Şükret!* Nimet çoğalır.", "*Dua et!* Kalbin ferahlar.", "*Tevekkül et!* Yolun açılır.", "Rabbim bu mübarek günün", "hürmetine hepimizi affetsin."] },
+        { b: "Cumanız Mübarek Olsun", s: ["Ya Rabbi;", "Yüreğimizden *sıkıntıyı*,", "Başımızdan *belayı*,", "Bedenimizden *hastalığı* uzak eyle.", "Darlığımıza *bolluk*,", "Dertlerimize *şifa* nasip eyle.", "*Âmin.*"] },
+        { b: "Bereketli Cumalar", s: ["Açılan elleri *boş çevirme* Rabbim,", "Kırık kalpleri *onar*,", "Yolda olanlara *kolaylık*,", "Hasta olanlara *şifa*,", "Bekleyenlere *kavuşmak* nasip eyle."] },
+        { b: "Huzurlu Cumalar", s: ["Bu mübarek cuma günü", "*Kapınız* hayra açılsın,", "*Sofranız* bereketle dolsun,", "*Sevdikleriniz* hep yanınızda olsun,", "*Dualarınız* kabul olsun. Âmin."] },
+        { b: "Hayırlı Cumalar", s: ["Allah'ım;", "*Bize* sabır,", "*Kalbimize* sevgi,", "*Evimize* huzur,", "*Ömrümüze* hayır ver;", "Bizi sevdiklerimizden *ayırma*."] },
         { b: "Cumanız Mübarek Olsun", a: "Bu mübarek günde kalbiniz huzurla, eviniz bereketle dolsun; dertlerinize derman, dualarınıza kabul olsun." },
         { b: "Hayırlı ve Bereketli Cumalar", a: "Allah tüm sevdiklerinizle sağlık ve mutluluk versin; gönlünüzden geçen güzel dilekleri hayırlısıyla nasip etsin." },
         { b: "Mübarek Cumalar", a: "Bu güzel günün hürmetine evinize huzur, sofranıza bereket, ömrünüze hayır dolsun. Âmin." },
@@ -6751,6 +6693,7 @@ export default function Anasayfa({ pro = false }) {
       let resimIstem = "";
       let resimUstuYazi = ""; // TEBRİK: doğru başlık — resim gelince canvas ile ÜSTÜNE basılır (üretici yazıyı yanlış yazıyor)
       let resimUstuAlt = "";  // TEBRİK: başlığın altına biraz uzun dua/dilek (canvas ile basılır)
+      let resimUstuSatirlar = null, resimUstuSablon = "kandil"; // TEBRİK: satır satır dua + düzen (tebrikKart.js)
       const rm = metin.match(/\[RESIM:\s*([^\]]+)\]/i);
       if (rm) { resimIstem = (rm[1] || "").trim(); metin = metin.replace(/\[RESIM:[^\]]*\]/gi, "").trim(); }
       // GÜVENLİK AĞI (İLK İSTEK DÜZELTMESİ): Gloxoo bazen İLK istekte [RESIM:] etiketini KOYMADAN
@@ -6805,11 +6748,16 @@ export default function Anasayfa({ pro = false }) {
           const kart = tekrarsizSec(tebrikTur + "_metin_" + L, cfg.metin[L]);
           const sahne = tekrarsizSec(tebrikTur + "_sahne", cfg.sahneler);
           const renk = tekrarsizSec("tebrik_renk", TEBRIK_RENKLER);
+          // 12 Ara YENİ TASARIM: iki düzen sırayla ("kagit": ortada açık kâğıt + çiçekli kenar; "kandil": süs kenarda, ışıklı
+          //   yazı ortada). Dua SATIR SATIR (kart.s varsa), *yıldızlı* kelimeler eğik+renkli, başlık el yazısı (tebrikKart.js).
+          resimUstuSablon = tekrarsizSec("tebrik_sablon", ["kagit", "kandil"]);
           resimUstuYazi = kart.b;   // ✍️ doğru başlık — canvas ile basılır
-          resimUstuAlt = kart.a;    // ✍️ biraz uzun dua/dilek (her seferinde farklı) — canvas ile basılır
-          // ⛔ ÜRETİCİYE YAZI YAZDIRMIYORUZ (yazıyı bozuyor). Sadece güzel, YAZISIZ, canlı arka plan iste.
-          resimIstem = `A stunning full-bleed vertical greeting BACKGROUND artwork that FILLS THE ENTIRE FRAME edge to edge — no frame, no mockup, no shelf, no borders. Scene: ${sahne}. Color palette — ${renk}. IMPORTANT: absolutely NO text, NO letters, NO words, NO writing anywhere in the image — text-free artwork only. Keep the lower-center area calm and slightly softer so a greeting can be placed there later. BRIGHT, luminous, cheerful, high saturation, vivid festive colors — NOT dark, NOT muted, NOT faded, NOT gloomy. Luxurious, highly detailed, beautiful, photorealistic, high quality, 4k, vertical composition.`;
-          paylasim = `${kart.b}\n\n${kart.a}`; // paylaşım metni (yazı paneli) — aynı dilde, başlık + dua
+          resimUstuAlt = kart.a || ""; // ✍️ kısa dilek (satır listesi yoksa sarılarak basılır)
+          resimUstuSatirlar = Array.isArray(kart.s) ? kart.s : null;
+          // ⛔ ÜRETİCİYE YAZI YAZDIRMIYORUZ (yazıyı bozuyor). Sadece YAZISIZ, ORTASI yazıya boş arka plan iste.
+          resimIstem = tebrikIstem(resimUstuSablon, sahne, renk);
+          const duzMetin = resimUstuSatirlar ? resimUstuSatirlar.map((s) => s.replace(/\*/g, "")).join("\n") : resimUstuAlt;
+          paylasim = `${kart.b}\n\n${duzMetin}`; // paylaşım metni (yazı paneli) — aynı dilde, başlık + dua
           metin = t("tebrikHazir", "İşte sana özel bir tebrik paylaşımı hazırladım 🎉");
         }
       }
@@ -6881,7 +6829,7 @@ export default function Anasayfa({ pro = false }) {
           // ESKİ ÇALIŞAN HAL: resim doğrudan base64 (data:) olarak durur → indire basınca NORMAL iner (galeriye).
           let ciktiUrl = (sonuc && sonuc.dataUrl) || "";
           // TEBRİK: doğru başlık + biraz uzun dua/dileği canvas ile resmin ÜSTÜNE bas (üreticinin yanlış yazısı yerine bizim doğru yazımız)
-          if (ciktiUrl && resimUstuYazi) { try { ciktiUrl = await _tebrikYaziBas(ciktiUrl, resimUstuYazi, resimUstuAlt); } catch (e) {} }
+          if (ciktiUrl && resimUstuYazi) { try { ciktiUrl = await tebrikYaziBas(ciktiUrl, resimUstuYazi, resimUstuAlt, { sablon: resimUstuSablon, satirlar: resimUstuSatirlar }); } catch (e) {} }
           setListe((s) => s.map((m) => (m.resimId === resimId ? { ...m, resimYuk: false, resimData: ciktiUrl, resimHata: (sonuc && sonuc.hata) || "" } : m)));
         })();
       }
