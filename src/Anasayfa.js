@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, Fragment, Component, Suspense, la
 import { createPortal } from "react-dom";
 import { dosyaVer } from "./dosyaVer";
 import { tebrikYaziBas, tebrikIstem, tekrarsizSec } from "./tebrikKart";
+import DokumentemSerit from "./DokumentemSerit";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail } from "firebase/auth";
@@ -9844,6 +9845,8 @@ export default function Anasayfa({ pro = false }) {
             {etiketFiltre && gercekAkis.filter((p) => (((p.yazi || "") + " " + (p.baslik || "")).toLowerCase().indexOf(etiketFiltre.toLowerCase()) !== -1)).length === 0 && (
               <div className="ana-feed-bos">{etiketFiltre} {t("etiketBos", "etiketli paylaşım bulunamadı.")}</div>
             )}
+            {/* DOKUMENTEM REKLAM ŞERİDİ (13 Ara) — gönderilerden önce; GLOXORG dilinde Dokumentem'i açar */}
+            <DokumentemSerit dil={dil} />
             {/* POST IZGARASI — GENİŞ ekranda postlar YAN YANA (çok sütun) doldurur; telefonda tek sütun (değişmez). */}
             <div className="ana-post-izgara">
             {(() => { let feedTam = (feedFiltre === "takip" ? gercekAkis.filter((p) => { const h = p.uid || p.sahipUid; return h && takipSet.has(h); }) : feedFiltre === "ozel" ? kisiselAkis : gercekAkis);
