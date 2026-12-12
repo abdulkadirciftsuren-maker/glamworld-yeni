@@ -20,9 +20,11 @@ export function tekrarsizSec(anahtar, dizi) {
   return dizi[i];
 }
 
-// Resim üreticisine verilecek TAM EKRAN arka plan isteği (yazısız; ortası yazı için biraz sakin)
+// Resim üreticisine verilecek TAM EKRAN arka plan isteği. 13 Ara: üretici "ortayı boş bırak"ı dinlemeyip kandili tam ORTAYA
+//   koyuyordu, yazı üstüne biniyordu → ana süs AÇIKÇA bir alt köşeye (sol/sağ sırayla) ya da en alta; üstün üçte ikisi BOŞ.
 export function tebrikIstem(sahne, renk) {
-  return `A breathtaking full-bleed vertical photograph that fills the ENTIRE frame edge to edge (no frame, no card, no border, no mockup). Subject: ${sahne}. The middle of the image is a little calmer and softer (gentle light, soft focus) so a prayer text can be written over it, but the photo still fills the whole image. Beautiful, vivid, luminous, high quality, photorealistic, 4k. Color palette — ${renk}. IMPORTANT: absolutely NO text, NO letters, NO words, NO numbers, NO writing, NO signature anywhere in the image.`;
+  const yer = tekrarsizSec("tebrik_yer", ["in the BOTTOM-LEFT corner", "in the BOTTOM-RIGHT corner", "along the very BOTTOM edge"]);
+  return `A beautiful full-bleed vertical greeting card background photograph, filling the entire frame (no frame, no card, no border, no mockup). COMPOSITION IS CRUCIAL: the main subject (${sahne}) is SMALL and placed ONLY ${yer}, occupying at most one third of the image. The UPPER TWO THIRDS and the CENTER of the image are EMPTY: a smooth, plain, softly lit background (warm glowing wall, soft gradient sky or gentle blurred bokeh) with NO objects at all, reserved for a long prayer text. Do NOT place anything in the center. Luminous, rich, elegant, photorealistic, high quality. Color palette — ${renk}. IMPORTANT: absolutely NO text, NO letters, NO words, NO numbers, NO writing, NO signature anywhere in the image.`;
 }
 
 // Uygulamanın index.html'inde Great Vibes + Playfair Display yüklü; çizmeden önce hazır olmalarını bekle (en çok 3 sn)
@@ -32,8 +34,8 @@ async function fontlarHazir() {
     await Promise.race([
       Promise.all([
         document.fonts.load('64px "Great Vibes"', "Hayırlı Cumalar ğüşıöç"),
-        document.fonts.load('600 40px "Playfair Display"', "Rabbim ğüşıöçİ"),
-        document.fonts.load('italic 600 40px "Playfair Display"', "Sabret ğüşıöç"),
+        document.fonts.load('700 40px "Playfair Display"', "Rabbim ğüşıöçİ"),
+        document.fonts.load('italic 700 40px "Playfair Display"', "Sabret ğüşıöç"),
       ]),
       new Promise((r) => setTimeout(r, 3000)),
     ]);
@@ -48,7 +50,7 @@ function parcala(satir) {
   return String(satir).split("*").map((m, i) => ({ m, v: i % 2 === 1 })).filter((p) => p.m);
 }
 function satirGenislik(x, satir, f) {
-  return parcala(satir).reduce((t, p) => { x.font = (p.v ? "italic 600 " : "600 ") + f + "px " + GOVDE; return t + x.measureText(p.m).width; }, 0);
+  return parcala(satir).reduce((t, p) => { x.font = (p.v ? "italic 700 " : "700 ") + f + "px " + GOVDE; return t + x.measureText(p.m).width; }, 0);
 }
 // Uzun düz yazıyı genişliğe göre satırlara sar (yıldızları korur)
 function sar(x, yazi, f, genislik) {
@@ -124,15 +126,15 @@ export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
           x.textAlign = "left"; x.textBaseline = "middle";
           const ikonlar = opt.ikonlar || ["🌹", "🤲", "🌹"];
           // YAZI ALANI
-          const alan = { x: W * 0.08, y: H * 0.06, w: W * 0.84, h: H * 0.88 };
-          const ic = 0.84; // satır genişliği alanın bu kadarı
+          const alan = { x: W * 0.05, y: H * 0.04, w: W * 0.9, h: H * 0.92 };
+          const ic = 0.9; // satır genişliği alanın bu kadarı (yazı büyük, kartın çoğunu kaplasın)
           // RENKLER — resim AÇIKSA koyu+renkli yazı, KOYUYSA açık+altın yazı; vurgu kelimeleri SIRAYLA farklı renkte
           const acik = parlaklik(x, W * 0.15, H * 0.2, W * 0.7, H * 0.6) > 145;
           const R = acik
             ? { govde: "#2e1608", vurgular: ["#b0172e", "#16704f", "#9a4a00", "#6d2a8c"], baslik: ["#d4145a", "#a3192c", "#7a0f1f"], ayrac: "#a87a10", lale: "#d6336c", amblem: "#b8860b", golge: "rgba(255,255,255,0.95)" }
             : { govde: "#fff6e0", vurgular: ["#ffd36b", "#ffb0a0", "#a6f2e2", "#ffe9a0"], baslik: ["#fff6c8", "#ffcf4d", "#ff9f6e"], ayrac: "#f2c94c", lale: "#ff8fa3", amblem: "#ffd75a", golge: "rgba(20,10,0,0.8)" };
           // SATIRLAR + YAZI BOYUTU: hepsi (amblem + satırlar + ikonlar + başlık) alana sığana kadar küçült (KESİLMEZ)
-          let f = Math.round(W * 0.052), satirlar = [], fb = 0, topH = 0;
+          let f = Math.round(W * 0.068), satirlar = [], fb = 0, topH = 0;
           for (let deneme = 0; deneme < 30; deneme++) {
             satirlar = (opt.satirlar && opt.satirlar.length) ? opt.satirlar.slice(0, 10) : sar(x, altYazi, f, alan.w * ic);
             const genisSigar = satirlar.every((s) => satirGenislik(x, s, f) <= alan.w * ic);
@@ -140,15 +142,15 @@ export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
             x.font = fb + "px " + BASLIK;
             while (x.measureText(baslik).width > alan.w * 0.9 && fb > 20) { fb -= 2; x.font = fb + "px " + BASLIK; }
             topH = f * 2.4 + satirlar.length * f * 1.5 + f * 1.8 + fb * 1.2 + f * 2.6;
-            if (genisSigar && topH <= alan.h * 0.92) break;
+            if (genisSigar && topH <= alan.h * 0.97) break;
             f = Math.max(14, Math.round(f * 0.93));
           }
           // OKUNURLUK: yazının arkasına yumuşak, kenarsız bir hale (açık resimde beyazımsı, koyu resimde koyu) — kutu YOK
           {
             const cy0 = alan.y + alan.h / 2;
-            const g = x.createRadialGradient(W / 2, cy0, W * 0.05, W / 2, cy0, W * 0.68);
-            if (acik) { g.addColorStop(0, "rgba(255,252,245,0.62)"); g.addColorStop(1, "rgba(255,252,245,0)"); }
-            else { g.addColorStop(0, "rgba(30,15,0,0.5)"); g.addColorStop(1, "rgba(30,15,0,0)"); }
+            const g = x.createRadialGradient(W / 2, cy0, W * 0.05, W / 2, cy0, W * 0.8);
+            if (acik) { g.addColorStop(0, "rgba(255,252,245,0.75)"); g.addColorStop(0.7, "rgba(255,252,245,0.35)"); g.addColorStop(1, "rgba(255,252,245,0)"); }
+            else { g.addColorStop(0, "rgba(30,15,0,0.62)"); g.addColorStop(0.7, "rgba(30,15,0,0.3)"); g.addColorStop(1, "rgba(30,15,0,0)"); }
             x.fillStyle = g; x.fillRect(0, 0, W, H);
           }
           // DİKEY ORTALA
@@ -161,7 +163,7 @@ export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
           satirlar.forEach((s) => {
             const gen = satirGenislik(x, s, f); let sx = W / 2 - gen / 2;
             parcala(s).forEach((p) => {
-              x.font = (p.v ? "italic 600 " : "600 ") + f + "px " + GOVDE;
+              x.font = (p.v ? "italic 700 " : "700 ") + f + "px " + GOVDE;
               x.fillStyle = p.v ? R.vurgular[vi++ % R.vurgular.length] : R.govde;
               x.fillText(p.m, sx, y + f * 0.75); sx += x.measureText(p.m).width;
             });

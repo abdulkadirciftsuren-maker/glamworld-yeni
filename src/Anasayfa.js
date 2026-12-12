@@ -305,22 +305,20 @@ const TEBRIK = {
     ],
     metin: {
       tr: [
-        { b: "Hayırlı Cumalar", a: "Rabbim dualarınızı kabul etsin, gönlünüzü huzur ve bereketle doldursun; yolunuz hep aydınlık olsun." },
-        { b: "Cumanız Hayırlı Olsun", a: "Bu mübarek cuma günü gönlünüze ferahlık, hanenize bereket, sevdiklerinize sağlık getirsin." },
-        { b: "Hayırlı Cumalar", a: "Dualarınız kabul, gönlünüz mutlu, sofranız bereketli olsun; Rabbim sizi sevdiklerinizle bağışlasın." },
-        { b: "Huzurlu Cumalar", a: "Cumanın nuru evinizi aydınlatsın; kalbinizdeki tüm güzel dilekler hayırlısıyla gerçekleşsin." },
-        { b: "Bereketli Cumalar", a: "Bugün açılan ellerin hiçbiri boş dönmesin; size ve ailenize sağlık, huzur ve bolluk dilerim." },
-        { b: "Cuma Mübarek", a: "Rabbim yüreğinizi sevgiyle, ömrünüzü hayırla, yolunuzu nurla doldursun. Hayırlı cumalar dostlar." },
-        // 12 Ara: SATIR SATIR uzun dualar (s) — *yıldızlı* kelimeler kartta eğik ve vurgu renginde yazılır
+        // 13 Ara: SADECE SATIR SATIR uzun dualar (s) — kısa tek cümlelik dualar SİLİNDİ (kullanıcı: "eksik, örnekler gibi değil").
+        //   *yıldızlı* kelimeler kartta eğik ve vurgu renginde yazılır.
+        { b: "Hayırlı Cumalar", s: ["Rabbim;", "Bu mübarek *cuma* hürmetine", "Kalbimize *huzur*,", "Evimize *bereket*,", "Bedenimize *sağlık*,", "Yolumuza *nur* versin.", "*Âmin.*"] },
+        { b: "Cumanız Mübarek Olsun", s: ["Ya Rabbi;", "*Dualarımızı* kabul eyle,", "*Günahlarımızı* affeyle,", "*Hastalarımıza* şifa,", "*Dertlilerimize* derman ver,", "Bizi *doğru yoldan* ayırma."] },
+        { b: "Hayırlı Cumalar", s: ["Allah der ki;", "*Sabret!* Ben seninleyim.", "*Şükret!* Bereketini artırayım.", "*Dua et!* Kalbini ferahlatayım.", "*Bana güven!* Seni kimseye", "muhtaç etmeyeyim."] },
+        { b: "Huzurlu Cumalar", s: ["Cumanın *nuru* evinizi,", "*Rahmeti* gönlünüzü,", "*Bereketi* sofranızı doldursun.", "Kalbinizden geçen tüm", "güzel dilekler *kabul* olsun."] },
+        { b: "Mübarek Cumalar", s: ["Rabbim;", "Açılan *elleri* boş çevirme,", "Akan *gözyaşlarını* kurut,", "Bekleyen *gönülleri* kavuştur,", "Bizi sevdiklerimizle", "*cennetinde* buluştur. Âmin."] },
+        { b: "Hayırlı Cumalar", s: ["Ey Rabbim;", "*Ömrümüze* hayır,", "*Rızkımıza* bolluk,", "*Evlatlarımıza* hidayet,", "*Ailemize* huzur,", "*Ülkemize* barış nasip eyle."] },
         { b: "Hayırlı Cumalar", s: ["Rabbim;", "*Gönlünüze* huzur,", "*Evinize* bereket,", "*Bedeninize* sağlık,", "*Rızkınıza* bolluk versin.", "Dualarınız kabul, yolunuz nur olsun."] },
         { b: "Hayırlı Cumalar", s: ["*Sabret!* Sonu selamettir.", "*Şükret!* Nimet çoğalır.", "*Dua et!* Kalbin ferahlar.", "*Tevekkül et!* Yolun açılır.", "Rabbim bu mübarek günün", "hürmetine hepimizi affetsin."] },
         { b: "Cumanız Mübarek Olsun", s: ["Ya Rabbi;", "Yüreğimizden *sıkıntıyı*,", "Başımızdan *belayı*,", "Bedenimizden *hastalığı* uzak eyle.", "Darlığımıza *bolluk*,", "Dertlerimize *şifa* nasip eyle.", "*Âmin.*"] },
         { b: "Bereketli Cumalar", s: ["Açılan elleri *boş çevirme* Rabbim,", "Kırık kalpleri *onar*,", "Yolda olanlara *kolaylık*,", "Hasta olanlara *şifa*,", "Bekleyenlere *kavuşmak* nasip eyle."] },
         { b: "Huzurlu Cumalar", s: ["Bu mübarek cuma günü", "*Kapınız* hayra açılsın,", "*Sofranız* bereketle dolsun,", "*Sevdikleriniz* hep yanınızda olsun,", "*Dualarınız* kabul olsun. Âmin."] },
         { b: "Hayırlı Cumalar", s: ["Allah'ım;", "*Bize* sabır,", "*Kalbimize* sevgi,", "*Evimize* huzur,", "*Ömrümüze* hayır ver;", "Bizi sevdiklerimizden *ayırma*."] },
-        { b: "Cumanız Mübarek Olsun", a: "Bu mübarek günde kalbiniz huzurla, eviniz bereketle dolsun; dertlerinize derman, dualarınıza kabul olsun." },
-        { b: "Hayırlı ve Bereketli Cumalar", a: "Allah tüm sevdiklerinizle sağlık ve mutluluk versin; gönlünüzden geçen güzel dilekleri hayırlısıyla nasip etsin." },
-        { b: "Mübarek Cumalar", a: "Bu güzel günün hürmetine evinize huzur, sofranıza bereket, ömrünüze hayır dolsun. Âmin." },
       ],
       en: [
         { b: "Blessed Friday", a: "May God accept your prayers and fill your heart with peace and blessings; may your path always be bright." },
