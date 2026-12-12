@@ -3,7 +3,8 @@
 //   dua kartın ASIL kısmı (satır satır, önemli kelimeler eğik ve renkli), başlık EL YAZISI, süslü ayraçlar, ortası yazıya
 //   ayrılmış sakin bir zemin (ya ortada açık bir kâğıt + çiçekli kenarlar, ya kenarda kandil + sakin orta).
 // Resim üreticisi Türkçe yazıyı bozduğu için arka plan YAZISIZ üretilir; bütün yazıyı BURADA canvas ile basıyoruz.
-// İki düzen: "kagit" (ortada açık renkli kâğıt paneli, koyu yazı) ve "kandil" (panel yok, ışıklı açık renk yazı).
+// TAM EKRAN (kullanıcı 12 Ara: "kâğıt/kutu olmasın, tam ekran resim — bazen cami, bazen çiçek, bazen Kur'an — ve üstüne dua"):
+//   yazı DOĞRUDAN resmin üstüne basılır; yazı rengi resmin parlaklığına göre seçilir (açık resimde koyu, koyu resimde açık).
 // Satırlardaki *yıldızlı* kelimeler eğik + vurgu renginde yazılır.
 
 // TEKRARSIZ SEÇİM: son seçilenler telefonda hatırlanır; listenin yarısı kadar son seçim tekrar gelmez.
@@ -19,13 +20,9 @@ export function tekrarsizSec(anahtar, dizi) {
   return dizi[i];
 }
 
-// Düzene göre resim üreticisine verilecek ARKA PLAN isteği (yazısız; ortası yazıya boş bırakılır)
-export function tebrikIstem(sablon, sahne, renk) {
-  const yazisiz = "IMPORTANT: absolutely NO text, NO letters, NO words, NO numbers, NO writing, NO signature anywhere in the image.";
-  if (sablon === "kagit") {
-    return `An elegant, beautiful vertical greeting card BACKGROUND, full-bleed. Decorative elements ONLY along the edges and corners, framing the image: lush fresh flowers (orchids, roses, tulips, baby's breath) and a small motif inspired by: ${sahne}. The large CENTER area (about 70% of the image) is a plain, smooth, very light, soft cream or pastel surface with NO objects and NO patterns — reserved for text. Bright, fresh, delicate, high quality, photorealistic, soft natural light. Color palette — ${renk}. ${yazisiz}`;
-  }
-  return `A rich, warm, elegant vertical greeting card BACKGROUND, full-bleed. The decorative main object (for example an ornate glowing lantern, prayer beads, flowers or a mosque silhouette — inspired by: ${sahne}) is placed ONLY at the LEFT or RIGHT edge and along the bottom. The CENTER and UPPER-MIDDLE of the image (about 60%) is a smooth, calm, softly glowing plain surface (warm wall, soft sky or gentle blurred bokeh) with NO objects — reserved for text. Warm glowing light, luxurious, photorealistic, high quality. Color palette — ${renk}. ${yazisiz}`;
+// Resim üreticisine verilecek TAM EKRAN arka plan isteği (yazısız; ortası yazı için biraz sakin)
+export function tebrikIstem(sahne, renk) {
+  return `A breathtaking full-bleed vertical photograph that fills the ENTIRE frame edge to edge (no frame, no card, no border, no mockup). Subject: ${sahne}. The middle of the image is a little calmer and softer (gentle light, soft focus) so a prayer text can be written over it, but the photo still fills the whole image. Beautiful, vivid, luminous, high quality, photorealistic, 4k. Color palette — ${renk}. IMPORTANT: absolutely NO text, NO letters, NO words, NO numbers, NO writing, NO signature anywhere in the image.`;
 }
 
 // Uygulamanın index.html'inde Great Vibes + Playfair Display yüklü; çizmeden önce hazır olmalarını bekle (en çok 3 sn)
@@ -62,9 +59,6 @@ function sar(x, yazi, f, genislik) {
     else if (satirlar.length) satirlar[satirlar.length - 1] = dene; else satirlar.push(w);
   });
   return satirlar;
-}
-function yuvarlakDortgen(x, a, b, w, h, r) {
-  x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath();
 }
 // ---- SÜSLER (12 Ara: kullanıcı "sade, hiç güzel değil; yazılar renkli, ikonlu olsun") ----
 // LALE: üç yapraklı lale + sap (ayraçların ortasında)
@@ -103,18 +97,19 @@ function isilti(x, cx, cy, r, renk) {
   x.moveTo(cx, cy - r); x.quadraticCurveTo(cx, cy, cx + r, cy); x.quadraticCurveTo(cx, cy, cx, cy + r); x.quadraticCurveTo(cx, cy, cx - r, cy); x.quadraticCurveTo(cx, cy, cx, cy - r);
   x.fill(); x.restore();
 }
-// KÖŞE SÜSÜ (kâğıt panelin dört köşesinde altın kıvrım + yaprak)
-function koseSusu(x, ax, ay, s, sx, sy, renk) {
-  x.save(); x.strokeStyle = renk; x.fillStyle = renk; x.lineWidth = Math.max(1, s * 0.06);
-  x.beginPath(); x.moveTo(ax, ay + sy * s * 1.6); x.quadraticCurveTo(ax, ay, ax + sx * s * 1.6, ay); x.stroke();
-  x.beginPath(); x.moveTo(ax + sx * s * 0.35, ay + sy * s * 1.1); x.quadraticCurveTo(ax + sx * s * 0.35, ay + sy * s * 0.35, ax + sx * s * 1.1, ay + sy * s * 0.35); x.stroke();
-  x.beginPath(); x.arc(ax + sx * s * 0.42, ay + sy * s * 0.42, s * 0.16, 0, Math.PI * 2); x.fill();
-  [[1.6, 0], [0, 1.6]].forEach(([a, b]) => { x.beginPath(); x.arc(ax + sx * s * a, ay + sy * s * b, s * 0.12, 0, Math.PI * 2); x.fill(); });
-  x.restore();
-}
 const EMOJI = '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
 
-// ANA ÇİZİM. opt: { sablon: "kagit"|"kandil", satirlar: [..] (yoksa altYazi sarılır), ikonlar: ["🌹","🤲","🌹"] }
+// Yazı alanının ortalama parlaklığı (0-255) → açık resimde koyu yazı, koyu resimde açık yazı
+function parlaklik(x, a, b, w, h) {
+  try {
+    const o = document.createElement("canvas"); o.width = 40; o.height = 40; const ox = o.getContext("2d");
+    ox.drawImage(x.canvas, a, b, w, h, 0, 0, 40, 40); const d = ox.getImageData(0, 0, 40, 40).data; let t = 0;
+    for (let i = 0; i < d.length; i += 4) t += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+    return t / (d.length / 4);
+  } catch (e) { return 100; }
+}
+
+// ANA ÇİZİM. opt: { satirlar: [..] (yoksa altYazi sarılır), ikonlar: ["🌹","🤲","🌹"] }
 export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
   await fontlarHazir();
   return new Promise((resolve) => {
@@ -127,14 +122,14 @@ export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
           const x = c.getContext("2d");
           x.drawImage(img, 0, 0, W, H);
           x.textAlign = "left"; x.textBaseline = "middle";
-          const kagit = opt.sablon === "kagit";
           const ikonlar = opt.ikonlar || ["🌹", "🤲", "🌹"];
           // YAZI ALANI
-          const alan = kagit ? { x: W * 0.11, y: H * 0.11, w: W * 0.78, h: H * 0.78 } : { x: W * 0.08, y: H * 0.06, w: W * 0.84, h: H * 0.88 };
-          const ic = kagit ? 0.8 : 0.8; // satır genişliği alanın bu kadarı (kenar süslerine taşmasın)
-          // RENKLER — vurgu kelimeleri SIRAYLA farklı renkte (renkli yazı)
-          const R = kagit
-            ? { govde: "#3b2614", vurgular: ["#b0172e", "#1f7a5c", "#a35a00", "#7b2d9a"], baslik: ["#d4145a", "#a3192c", "#7a0f1f"], ayrac: "#b8860b", lale: "#d6336c", amblem: "#c9971c", golge: "rgba(255,255,255,0)" }
+          const alan = { x: W * 0.08, y: H * 0.06, w: W * 0.84, h: H * 0.88 };
+          const ic = 0.84; // satır genişliği alanın bu kadarı
+          // RENKLER — resim AÇIKSA koyu+renkli yazı, KOYUYSA açık+altın yazı; vurgu kelimeleri SIRAYLA farklı renkte
+          const acik = parlaklik(x, W * 0.15, H * 0.2, W * 0.7, H * 0.6) > 145;
+          const R = acik
+            ? { govde: "#2e1608", vurgular: ["#b0172e", "#16704f", "#9a4a00", "#6d2a8c"], baslik: ["#d4145a", "#a3192c", "#7a0f1f"], ayrac: "#a87a10", lale: "#d6336c", amblem: "#b8860b", golge: "rgba(255,255,255,0.95)" }
             : { govde: "#fff6e0", vurgular: ["#ffd36b", "#ffb0a0", "#a6f2e2", "#ffe9a0"], baslik: ["#fff6c8", "#ffcf4d", "#ff9f6e"], ayrac: "#f2c94c", lale: "#ff8fa3", amblem: "#ffd75a", golge: "rgba(20,10,0,0.8)" };
           // SATIRLAR + YAZI BOYUTU: hepsi (amblem + satırlar + ikonlar + başlık) alana sığana kadar küçült (KESİLMEZ)
           let f = Math.round(W * 0.052), satirlar = [], fb = 0, topH = 0;
@@ -148,21 +143,12 @@ export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
             if (genisSigar && topH <= alan.h * 0.92) break;
             f = Math.max(14, Math.round(f * 0.93));
           }
-          // ZEMİN
-          if (kagit) {
-            x.save(); x.shadowColor = "rgba(90,60,20,0.3)"; x.shadowBlur = W * 0.04; x.shadowOffsetY = W * 0.012;
-            yuvarlakDortgen(x, alan.x, alan.y, alan.w, alan.h, W * 0.035);
-            const pg = x.createLinearGradient(0, alan.y, 0, alan.y + alan.h); pg.addColorStop(0, "rgba(255,252,242,0.97)"); pg.addColorStop(1, "rgba(255,243,228,0.97)");
-            x.fillStyle = pg; x.fill(); x.restore();
-            const p1 = W * 0.016, p2 = W * 0.026;
-            [[p1, 0.75, W * 0.004], [p2, 0.45, W * 0.0022]].forEach(([p, a, lw]) => { x.save(); yuvarlakDortgen(x, alan.x + p, alan.y + p, alan.w - p * 2, alan.h - p * 2, W * 0.025); x.strokeStyle = "rgba(184,134,11," + a + ")"; x.lineWidth = Math.max(1, lw); x.stroke(); x.restore(); });
-            const ks = W * 0.05, kp = W * 0.04;
-            koseSusu(x, alan.x + kp, alan.y + kp, ks, 1, 1, R.ayrac); koseSusu(x, alan.x + alan.w - kp, alan.y + kp, ks, -1, 1, R.ayrac);
-            koseSusu(x, alan.x + kp, alan.y + alan.h - kp, ks, 1, -1, R.ayrac); koseSusu(x, alan.x + alan.w - kp, alan.y + alan.h - kp, ks, -1, -1, R.ayrac);
-          } else {
+          // OKUNURLUK: yazının arkasına yumuşak, kenarsız bir hale (açık resimde beyazımsı, koyu resimde koyu) — kutu YOK
+          {
             const cy0 = alan.y + alan.h / 2;
-            const g = x.createRadialGradient(W / 2, cy0, W * 0.05, W / 2, cy0, W * 0.66);
-            g.addColorStop(0, "rgba(30,15,0,0.5)"); g.addColorStop(1, "rgba(30,15,0,0)");
+            const g = x.createRadialGradient(W / 2, cy0, W * 0.05, W / 2, cy0, W * 0.68);
+            if (acik) { g.addColorStop(0, "rgba(255,252,245,0.62)"); g.addColorStop(1, "rgba(255,252,245,0)"); }
+            else { g.addColorStop(0, "rgba(30,15,0,0.5)"); g.addColorStop(1, "rgba(30,15,0,0)"); }
             x.fillStyle = g; x.fillRect(0, 0, W, H);
           }
           // DİKEY ORTALA
@@ -170,7 +156,7 @@ export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
           // ÜSTTE: hilal + yıldız amblemi
           hilalYildiz(x, W / 2, y + f * 1.0, f * 0.85, R.amblem); y += f * 2.4;
           // DUA SATIRLARI (vurgular sırayla farklı renk)
-          x.shadowColor = R.golge; x.shadowBlur = kagit ? 0 : W * 0.012; x.shadowOffsetY = kagit ? 0 : 2;
+          x.shadowColor = R.golge; x.shadowBlur = W * 0.012; x.shadowOffsetY = acik ? 0 : 2;
           let vi = 0;
           satirlar.forEach((s) => {
             const gen = satirGenislik(x, s, f); let sx = W / 2 - gen / 2;
@@ -187,10 +173,10 @@ export async function tebrikYaziBas(dataUrl, baslik, altYazi, opt = {}) {
           x.textAlign = "center"; x.font = fb + "px " + BASLIK;
           const bw = x.measureText(baslik).width;
           const yg = x.createLinearGradient(W / 2 - bw / 2, 0, W / 2 + bw / 2, 0); yg.addColorStop(0, R.baslik[0]); yg.addColorStop(0.5, R.baslik[1]); yg.addColorStop(1, R.baslik[2]);
-          x.save(); x.shadowColor = kagit ? "rgba(160,20,40,0.25)" : "rgba(255,200,80,0.55)"; x.shadowBlur = fb * 0.25;
-          if (!kagit) { x.lineWidth = Math.max(1, fb * 0.035); x.strokeStyle = "rgba(90,45,0,0.7)"; x.strokeText(baslik, W / 2, y); }
+          x.save(); x.shadowColor = acik ? "rgba(255,255,255,0.95)" : "rgba(255,200,80,0.55)"; x.shadowBlur = fb * 0.25;
+          if (!acik) { x.lineWidth = Math.max(1, fb * 0.035); x.strokeStyle = "rgba(90,45,0,0.7)"; x.strokeText(baslik, W / 2, y); }
           x.fillStyle = yg; x.fillText(baslik, W / 2, y); x.restore();
-          const pr = kagit ? "#e0b040" : "#fff3b0";
+          const pr = acik ? "#d4a020" : "#fff3b0";
           isilti(x, W / 2 - bw / 2 - f * 0.5, y - fb * 0.35, f * 0.38, pr); isilti(x, W / 2 + bw / 2 + f * 0.4, y - fb * 0.1, f * 0.3, pr); isilti(x, W / 2 + bw / 2 + f * 0.05, y + fb * 0.45, f * 0.22, pr);
           y += fb * 0.6 + f * 0.9;
           // RENKLİ İKONLAR (🌹 🤲 🌹)

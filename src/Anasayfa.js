@@ -295,7 +295,7 @@ const TEBRIK = {
       "elegant prayer beads on vibrant colorful roses, warm golden light, luxurious ornate golden arabesque border",
       "a lush blooming garden with tulips and roses at golden hour, a distant elegant mosque, dreamy warm light, rich vibrant colors",
       "a serene lake mirroring a grand illuminated mosque at twilight, warm golden reflections, colorful glowing sky",
-      "intricate turquoise, emerald and gold Islamic geometric art with a glowing central medallion, luxurious festive",
+      "a beautiful open Holy Quran on an ornate wooden rehal stand with prayer beads and a soft glowing candle, warm light",
       "a sunlit courtyard of a beautiful mosque with a fountain, blue and white tiles, blooming flowers, bright cheerful daylight",
       "a field of colorful wildflowers under a clear bright blue sky, a white mosque with golden domes in the distance, fresh spring morning",
       "a cup of tea and dates on an ornate tray with roses, soft bright morning sunlight through a decorated window, cozy and warm",
@@ -6693,7 +6693,7 @@ export default function Anasayfa({ pro = false }) {
       let resimIstem = "";
       let resimUstuYazi = ""; // TEBRİK: doğru başlık — resim gelince canvas ile ÜSTÜNE basılır (üretici yazıyı yanlış yazıyor)
       let resimUstuAlt = "";  // TEBRİK: başlığın altına biraz uzun dua/dilek (canvas ile basılır)
-      let resimUstuSatirlar = null, resimUstuSablon = "kandil"; // TEBRİK: satır satır dua + düzen (tebrikKart.js)
+      let resimUstuSatirlar = null; // TEBRİK: satır satır dua (tebrikKart.js)
       const rm = metin.match(/\[RESIM:\s*([^\]]+)\]/i);
       if (rm) { resimIstem = (rm[1] || "").trim(); metin = metin.replace(/\[RESIM:[^\]]*\]/gi, "").trim(); }
       // GÜVENLİK AĞI (İLK İSTEK DÜZELTMESİ): Gloxoo bazen İLK istekte [RESIM:] etiketini KOYMADAN
@@ -6748,14 +6748,13 @@ export default function Anasayfa({ pro = false }) {
           const kart = tekrarsizSec(tebrikTur + "_metin_" + L, cfg.metin[L]);
           const sahne = tekrarsizSec(tebrikTur + "_sahne", cfg.sahneler);
           const renk = tekrarsizSec("tebrik_renk", TEBRIK_RENKLER);
-          // 12 Ara YENİ TASARIM: iki düzen sırayla ("kagit": ortada açık kâğıt + çiçekli kenar; "kandil": süs kenarda, ışıklı
-          //   yazı ortada). Dua SATIR SATIR (kart.s varsa), *yıldızlı* kelimeler eğik+renkli, başlık el yazısı (tebrikKart.js).
-          resimUstuSablon = tekrarsizSec("tebrik_sablon", ["kagit", "kandil"]);
+          // 12 Ara YENİ TASARIM: TAM EKRAN resim (cami / çiçek / Kur'an …) + üstüne dua. Dua SATIR SATIR (kart.s varsa),
+          //   *yıldızlı* kelimeler eğik+renkli, başlık el yazısı, yazı rengi resmin parlaklığına göre (tebrikKart.js).
           resimUstuYazi = kart.b;   // ✍️ doğru başlık — canvas ile basılır
           resimUstuAlt = kart.a || ""; // ✍️ kısa dilek (satır listesi yoksa sarılarak basılır)
           resimUstuSatirlar = Array.isArray(kart.s) ? kart.s : null;
           // ⛔ ÜRETİCİYE YAZI YAZDIRMIYORUZ (yazıyı bozuyor). Sadece YAZISIZ, ORTASI yazıya boş arka plan iste.
-          resimIstem = tebrikIstem(resimUstuSablon, sahne, renk);
+          resimIstem = tebrikIstem(sahne, renk);
           const duzMetin = resimUstuSatirlar ? resimUstuSatirlar.map((s) => s.replace(/\*/g, "")).join("\n") : resimUstuAlt;
           paylasim = `${kart.b}\n\n${duzMetin}`; // paylaşım metni (yazı paneli) — aynı dilde, başlık + dua
           metin = t("tebrikHazir", "İşte sana özel bir tebrik paylaşımı hazırladım 🎉");
@@ -6829,7 +6828,7 @@ export default function Anasayfa({ pro = false }) {
           // ESKİ ÇALIŞAN HAL: resim doğrudan base64 (data:) olarak durur → indire basınca NORMAL iner (galeriye).
           let ciktiUrl = (sonuc && sonuc.dataUrl) || "";
           // TEBRİK: doğru başlık + biraz uzun dua/dileği canvas ile resmin ÜSTÜNE bas (üreticinin yanlış yazısı yerine bizim doğru yazımız)
-          if (ciktiUrl && resimUstuYazi) { try { ciktiUrl = await tebrikYaziBas(ciktiUrl, resimUstuYazi, resimUstuAlt, { sablon: resimUstuSablon, satirlar: resimUstuSatirlar }); } catch (e) {} }
+          if (ciktiUrl && resimUstuYazi) { try { ciktiUrl = await tebrikYaziBas(ciktiUrl, resimUstuYazi, resimUstuAlt, { satirlar: resimUstuSatirlar }); } catch (e) {} }
           setListe((s) => s.map((m) => (m.resimId === resimId ? { ...m, resimYuk: false, resimData: ciktiUrl, resimHata: (sonuc && sonuc.hata) || "" } : m)));
         })();
       }
