@@ -3,7 +3,8 @@
   background:linear-gradient(135deg,#1f5fd6 0%,#1490c9 55%,#12b3a8 100%); border:2px solid #FFD700; box-shadow:0 6px 18px rgba(20,60,140,.3); color:#fff; cursor:pointer; }
 .dks:active{ transform:scale(.99); }
 .dks-ust{ display:flex; align-items:center; gap:8px; }
-.dks-ikon{ width:34px; height:34px; border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; flex:0 0 auto; }
+.dks-amblem{ width:40px; height:40px; flex:0 0 auto; display:block; }
+@media (min-width:560px){ .dks-amblem{ width:48px; height:48px; } }
 .dks-marka{ font-weight:900; letter-spacing:1.5px; font-size:14px; color:#FFD700; }
 .dks-rozet{ margin-inline-start:auto; background:#FFD700; color:#173d8a; font-weight:900; font-size:11.5px; border-radius:6px; padding:2px 7px; }
 .dks-baslik{ font-size:19px; line-height:1.25; font-weight:900; color:#fff; overflow-wrap:anywhere; }
