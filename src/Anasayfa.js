@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useMemo, Fragment, Component, Suspense, la
 import { createPortal } from "react-dom";
 import { dosyaVer } from "./dosyaVer";
 import { tebrikYaziBas, tebrikIstem, tekrarsizSec } from "./tebrikKart";
-import DokumentemSerit from "./DokumentemSerit";
+import DokumentemSerit, { dokumentemAc } from "./DokumentemSerit";
+import HosGeldin, { HOSGELDIN_ANAHTAR, HOSGELDIN_MENU } from "./HosGeldin";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail } from "firebase/auth";
@@ -1604,6 +1605,9 @@ export default function Anasayfa({ pro = false }) {
   // NOT: sehirGaleriUrl (galeri foto no'ya bağlı) AŞAĞIDA, sehirFotoNo state tanımından SONRA hesaplanır
   // (yukarıda hesaplanırsa "sehirFotoNo before initialization" TDZ hatası → açılışta siyah ekran).
   const [menuAcik, setMenuAcik] = useState(false);
+  // İLK GİRİŞ TANITIMI (16 Ara): "bu site ne işe yarar" — ilk girişte bir kez, sonra menüden (HosGeldin.js)
+  const [hosGeldinAcik, setHosGeldinAcik] = useState(() => { try { return !localStorage.getItem(HOSGELDIN_ANAHTAR); } catch (e) { return false; } });
+  const hosGeldinKapat = () => { try { localStorage.setItem(HOSGELDIN_ANAHTAR, String(Date.now())); } catch (e) {} setHosGeldinAcik(false); };
   const [profilAcik, setProfilAcik] = useState(false); // profil fotoğrafı penceresi (menüden AYRI)
   // AYARLAR penceresi (X gibi tam ayarlar) — Profilim/menüden açılır
   const [ayarlarAcik, setAyarlarAcik] = useState(false);
@@ -13092,6 +13096,11 @@ export default function Anasayfa({ pro = false }) {
       </nav>
 
       {/* KLASİK dar slayt menü — PORTAL ile body'ye. Arka KARARMAZ (şeffaf fon, dışına dokununca kapanır). Yükseklik = gerçek görünen ekran (--gercek-vh) → alt tuş çubuğu hesaba katılır, altta arka sızmaz. */}
+      {hosGeldinAcik && createPortal(
+        <HosGeldin dil={dil} onKapat={hosGeldinKapat}
+          onGloxoo={(yazi) => { setYardimciAcik(true); if (yazi) setYardimciYazi(yazi); }}
+          onFotoPdf={() => { try { localStorage.setItem("gw_muh_sekme", "belge"); localStorage.setItem("gw_bel_acik", "fotopdf"); } catch (e) {} setAktifKod("muhasebe"); }}
+          onDokumentem={() => dokumentemAc(dil)} />, document.body)}
       {menuAcik && createPortal((
         <>
           <div className="ana-menu-fon" onClick={() => setMenuAcik(false)} />
@@ -13101,6 +13110,7 @@ export default function Anasayfa({ pro = false }) {
             <p className="ana-menu-kul">{adTam}</p>
             {/* GLOXORG EYLEM PLANI (Hakkında + 7 Eksen) — kullanıcı isteği: menüde EN ÜSTTE */}
             <button className="ana-menu-oge c-mavi" onClick={() => { setMenuAcik(false); setHakkindaAcik(true); }}><span className="ana-menu-ik">💠</span>{(HAKKINDA_CEVIRI[dil] || HAKKINDA_CEVIRI.en).menu}</button>
+            <button className="ana-menu-oge c-turuncu" onClick={() => { setMenuAcik(false); setHosGeldinAcik(true); }}><span className="ana-menu-ik">✨</span>{HOSGELDIN_MENU[String(dil || "tr").slice(0, 2)] || HOSGELDIN_MENU.en}</button>
             {/* ⛔ KALDIRILDI (kullanıcı: "menüyü şişiriyor, gereksiz"): Ana Sayfa + Topluluk + Akademi düğmeleri.
                 SEBEP: Bunların hepsi ZATEN üstteki ikon şeridinde (ana-nav) var ve oradan AÇILIYOR (Topluluk/Akademi çalışıyor).
                 Menüdeki bu 3 düğme boştu (sadece menüyü kapatıp ana sayfaya düşüyordu) → gereksiz tekrar + "Çok yakında" yanlış etiket. */}

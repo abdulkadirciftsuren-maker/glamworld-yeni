@@ -1,0 +1,34 @@
+/* İLK GİRİŞ TANITIMI — parlak altın zemin (siyah YOK), kare köşeli kartlar, yazı kesilmez */
+.hg-fon{ position:fixed; inset:0; z-index:100400; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:radial-gradient(120% 80% at 50% 0%, #fff6cf 0%, #ffe08a 45%, #f2c14e 100%); display:flex; justify-content:center;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 18px); box-sizing:border-box; }
+.hg-kutu{ position:relative; width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; text-align:center; animation:hgGir .45s ease-out; }
+@keyframes hgGir{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+.hg-kapat{ position:absolute; top:0; inset-inline-end:0; width:42px; height:42px; border-radius:10px; border:2px solid rgba(90,60,0,.35); background:#fff8e1; color:#5a3a00; font-size:18px; font-weight:900; cursor:pointer; }
+.hg-marka{ margin-top:6px; font-family:'Cinzel','Playfair Display',Georgia,serif; font-weight:900; letter-spacing:3px; font-size:20px;
+  background:linear-gradient(90deg,#7a4a00,#c48a00,#7a4a00); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hg-hos{ margin:6px 0 0; font-family:'Playfair Display',Georgia,serif; font-weight:800; font-size:30px; color:#3a2205; }
+.hg-vaat{ margin-top:2px; font-family:'Great Vibes','Dancing Script',Georgia,serif; font-size:30px; color:#b0172e; line-height:1.15; }
+.hg-alt{ margin:8px 4px 14px; font-size:15.5px; line-height:1.45; color:#4a3210; font-weight:600; }
+.hg-izgara{ width:100%; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.hg-kart{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:start; padding:12px 12px 14px; border-radius:14px; border:2px solid rgba(255,255,255,.7);
+  color:#fff; cursor:pointer; box-shadow:0 8px 20px rgba(110,70,0,.22); min-height:150px; }
+.hg-kart:active{ transform:scale(.98); }
+.hg-mavi{ background:linear-gradient(150deg,#3d74f0,#1d4fc4); }
+.hg-turuncu{ background:linear-gradient(150deg,#ff9a3d,#e0621a); }
+.hg-gul{ background:linear-gradient(150deg,#e8457c,#a8174f); }
+.hg-yesil{ background:linear-gradient(150deg,#16b39a,#0b7f8f); }
+.hg-kart-ik{ width:46px; height:46px; border-radius:11px; background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center; }
+.hg-kart-ik .dks-amblem, .hg-kart-svg{ width:40px; height:40px; }
+.hg-kart-emoji{ font-size:28px; line-height:1; }
+.hg-kart-bas{ font-size:16.5px; font-weight:900; line-height:1.2; overflow-wrap:anywhere; }
+.hg-kart-aci{ font-size:13px; line-height:1.35; color:rgba(255,255,255,.95); font-weight:600; overflow-wrap:anywhere; }
+.hg-kart-ok{ position:absolute; top:10px; inset-inline-end:12px; font-size:20px; font-weight:900; opacity:.9; }
+.hg-gez{ margin-top:16px; width:100%; min-height:56px; border-radius:14px; border:2px solid #b07a00; background:linear-gradient(90deg,#ffe066,#f5b800); color:#3a2205; font-size:19px; font-weight:900; cursor:pointer; box-shadow:0 8px 18px rgba(90,60,0,.3); }
+.hg-not{ margin-top:10px; font-size:13px; color:#5a3a10; font-weight:600; }
+@media (min-width:560px){
+  .hg-marka{ font-size:24px; } .hg-hos{ font-size:38px; } .hg-vaat{ font-size:38px; } .hg-alt{ font-size:18px; }
+  .hg-kart{ min-height:180px; padding:16px; } .hg-kart-bas{ font-size:20px; } .hg-kart-aci{ font-size:15.5px; }
+  .hg-kart-ik{ width:56px; height:56px; } .hg-kart-ik .dks-amblem, .hg-kart-svg{ width:48px; height:48px; } .hg-kart-emoji{ font-size:34px; }
+  .hg-gez{ font-size:22px; min-height:62px; } .hg-not{ font-size:15px; }
+}

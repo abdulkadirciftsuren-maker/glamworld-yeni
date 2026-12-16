@@ -28,7 +28,7 @@ const Y = {
 };
 
 // DOKUMENTEM AMBLEMİ (13 Ara, kullanıcının gönderdiği simgeye göre): 4 renkli kare — mavi belge, yeşil zarf, mor kilit, turuncu dünya
-function DokumentemAmblem() {
+export function DokumentemAmblem() {
   const k = (x, y, renk, ic) => (
     <g key={renk}><rect x={x} y={y} width="21" height="21" rx="5" fill={renk} /><g fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">{ic(x, y)}</g></g>
   );
@@ -41,6 +41,15 @@ function DokumentemAmblem() {
       {k(25, 25, "#e8862a", (x, y) => <><circle cx={x + 10.5} cy={y + 10.5} r="6" /><path d={`M${x + 4.5} ${y + 10.5}h12M${x + 10.5} ${y + 4.5}c-3 3.5-3 8.5 0 12M${x + 10.5} ${y + 4.5}c3 3.5 3 8.5 0 12`} /></>)}
     </svg>
   );
+}
+
+// Dokumentem'i aç (şerit + ilk giriş tanıtımı ortak): uygulamada üstte ayrı pencere, tarayıcıda yeni sekme; dönüşte yenileme yok
+export function dokumentemAc(dil) {
+  const d = String(dil || "tr").slice(0, 2).toLowerCase();
+  const dkDil = DK_DILLER.includes(d) ? d : "en";
+  try { sessionStorage.setItem("gwDisDonus", String(Date.now())); } catch (x) {}
+  try { const k = window.AndroidGlox; if (k && typeof k.disSekmeAc === "function" && k.disSekmeAc("https://dokumentem.com/" + dkDil + "/?kaynak=gloxorg-app")) return; } catch (x) {}
+  try { window.open("https://dokumentem.com/" + dkDil + "/?kaynak=gloxorg", "_blank"); } catch (x) { window.location.href = "https://dokumentem.com/" + dkDil + "/?kaynak=gloxorg"; }
 }
 
 export default function DokumentemSerit({ dil }) {
