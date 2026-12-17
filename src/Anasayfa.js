@@ -1607,6 +1607,7 @@ export default function Anasayfa({ pro = false }) {
   const [menuAcik, setMenuAcik] = useState(false);
   // İLK GİRİŞ TANITIMI (16 Ara): "bu site ne işe yarar" — ilk girişte bir kez, sonra menüden (HosGeldin.js)
   const [hosGeldinAcik, setHosGeldinAcik] = useState(() => { try { return !localStorage.getItem(HOSGELDIN_ANAHTAR); } catch (e) { return false; } });
+  const hosGeldinAcikRef = useRef(hosGeldinAcik); hosGeldinAcikRef.current = hosGeldinAcik; // Gloxoo karşılaması/Ekspert anlatımı bakar
   const hosGeldinKapat = () => { try { localStorage.setItem(HOSGELDIN_ANAHTAR, String(Date.now())); } catch (e) {} setHosGeldinAcik(false); };
   const [profilAcik, setProfilAcik] = useState(false); // profil fotoğrafı penceresi (menüden AYRI)
   // AYARLAR penceresi (X gibi tam ayarlar) — Profilim/menüden açılır
@@ -2991,6 +2992,9 @@ export default function Anasayfa({ pro = false }) {
           }
         }
       } catch (e) {}
+      // 17 Ara: İLK GİRİŞ TANITIMI (HosGeldin) açıksa Gloxoo kendiliğinden KONUŞMAZ (kullanıcı: tanıtım çıkınca alttan
+      //   Gloxoo konuşmaya başlıyor, üst üste biniyor). Tanıtım zaten siteyi anlatıyor; bu açılışta karşılama atlanır.
+      if (hosGeldinAcikRef.current) { karsilandiRef.current = true; try { localStorage.setItem("groxSonSurum", AKTIF_SURUM); } catch (e) {} return; }
       if (yeni) { karsilandiRef.current = true; try { maskotYeniUyeKarsila(); } catch (e) {} return; }
       // DÖNEN kullanıcı: Gloxoo SADECE YENİ SÜRÜMDE (güncelleme sonrası ilk açılış) konuşur.
       // Normal açılış/dolaşmada SESSİZ kalır — kullanıcı kendisi açıp konuşur (istek).
@@ -9209,16 +9213,16 @@ export default function Anasayfa({ pro = false }) {
     const ak = mevcutSayfaKodu();
     if (ak === "home" || ak === "paylas") return; // Ana sayfa: Gloxoo karşılaması anlatır. Paylaş: kendi Gloxoo yardımı var (bear kapatmasın). İkisi de Ekspert düğmesiyle istenince anlatır.
     if (gezilenSayfaRef.current.has(ak)) return;
-    if (maskotTanit || maskotSelam || yardimciAcik || tamFoto || uyeSayfa) return; // başka konuşma/tam ekran varken bekle
+    if (maskotTanit || maskotSelam || yardimciAcik || tamFoto || uyeSayfa || hosGeldinAcik) return; // başka konuşma/tam ekran/ilk giriş tanıtımı varken bekle
     const zmn = setTimeout(() => {
       const ak2 = mevcutSayfaKodu();
       if (!ak2 || ak2 === "home" || gezilenSayfaRef.current.has(ak2)) return;
-      if (maskotTanitRef.current || yardimciAcikRef.current) return; // arada bir konuşma başladıysa iptal
+      if (maskotTanitRef.current || yardimciAcikRef.current || hosGeldinAcikRef.current) return; // arada bir konuşma başladıysa iptal
       setGezilenSayfa((s) => { const n = new Set(s); n.add(ak2); try { localStorage.setItem("gloxGezilenSayfa", JSON.stringify([...n])); } catch (e) {} return n; });
       try { eksperTanitYap(true); } catch (e) {}
     }, 850); // sayfa otursun + kullanıcı yerleşsin
     return () => clearTimeout(zmn);
-  }, [u, aktifKod, ayarlarAcik, paylasAcik, mesajAcik, araAcik, bildirimAcik, maskotTanit, maskotSelam, yardimciAcik, tamFoto, uyeSayfa]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [u, aktifKod, ayarlarAcik, paylasAcik, mesajAcik, araAcik, bildirimAcik, maskotTanit, maskotSelam, yardimciAcik, tamFoto, uyeSayfa, hosGeldinAcik]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Parmak kaydırma takibi (pencere değiştirme) için başlangıç noktası
   const dokunRef = useRef(null);
