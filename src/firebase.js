@@ -333,10 +333,9 @@ function _pcmToWav(base64Pcm, mimeType) {
     return "data:audio/wav;base64," + btoa(out);
   } catch (e) { return ""; }
 }
-// SES MODELLERİ (4 Ara 2026): Google "gemini-2.5-flash-preview-tts"i 18 Aralık 2026'da KAPATIYOR (e-posta 20 Kas) →
-// yerine "gemini-3.8-flash-tts". Yeni model ÖNCE denenir; 18 Aralık'a kadar eski model YEDEK (Gloxoo susmasın).
-// ⚠️ 18 Aralık'tan sonra eski adı bu listeden SİL (kapanan modele boşuna istek gitmesin).
-const SES_MODELLERI = ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"];
+// SES MODELİ: Google eski "gemini-2.5-flash-preview-tts"i 18 Aralık 2026'da KAPATTI → 19 Ara'da listeden SİLİNDİ.
+// Gloxoo'nun sesi artık sadece "gemini-3.8-flash-tts" (Google'ın önerdiği yeni model).
+const SES_MODELLERI = ["gemini-3.8-flash-tts"];
 async function _sesDene(backend, metin, sesAdi, modelAdi) {
   const ai = getAI(app, { backend });
   const model = getGenerativeModel(ai, {
