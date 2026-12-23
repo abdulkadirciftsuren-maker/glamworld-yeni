@@ -76,7 +76,7 @@
 - **⏰ YAPILACAK BEYANLAR (yapılmazsa uygulama Play'den KALDIRILIR):**
   - **Satıcı (tüccar) durumu beyanı — SON GÜN 1 ŞUBAT 2027.** Hesabı yönet → Hesap ayrıntıları → Hakkınızda → Satıcı durumu.
     (Satıcı seçilirse telefon + adres Play'de herkese açık görünür. Para kazanılmıyorsa "satıcı değilim" denebilir — birlikte karar verilecek.)
-  - **Tam konum (ACCESS_FINE_LOCATION) beyanı — 27 OCAK 2027'ye kadar.** Cevap: "Kullanıcı yakınındaki profesyonelleri haritada görür ve konumunu paylaşır."
+  - **✅ Tam konum (ACCESS_FINE_LOCATION) beyanı — 23 Ara 2026 GÖNDERİLDİ** (son gün 28 Oca 2027). İşaretlenenler: Yakın çevrede ara, Tek seferlik konum paylaşımı, Kullanıcı tarafından konum etiketleme, Navigasyon. Gerekçe İngilizce (yakındaki profesyoneller haritada mesafeye göre + yol tarifi; paylaşıma/sohbete tam yer; arka planda toplanmaz). Durum: Yayın özeti → "İncelenmekte". Google sorun bildirirse e-posta gelir.
 
 ### 7. HERE — Adres bulma (harita adres servisi)
 - **Ne işe yarar:** "Adres bul ve kopyala" özelliği. Karta bağlı (ücretsiz kota içinde kullanılıyor).
@@ -104,7 +104,7 @@
 | **Her ayın 1'i** | Hetzner bakiyesi + Anthropic kredisi + Gemini bakiyesi kontrol |
 | **28 Aralık 2026** | App Check: Firebase AI Logic "onaylanmış talepler" oranını kontrol et (kurulum 23 Ara'da yapıldı) |
 | **10 Kas 2026** | Play'e 2.0.25 + tam ekran intent beyanı gönderildi (inceleme bekleniyor) |
-| **10 Ocak 2027** | Play: **satıcı durumu beyanı** (son gün 1 Şubat) + **konum beyanı** (son gün 27 Ocak) |
+| **10 Ocak 2027** | Play: **satıcı durumu beyanı** (son gün 1 Şubat; öneri "satıcı değilim") — konum beyanı ✅ 23 Ara'da gönderildi |
 | **1 Haziran 2027** | Namecheap: **gloxorg.com yenile** (bitiş 4 Temmuz 2027) |
 
 ---
