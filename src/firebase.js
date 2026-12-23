@@ -31,7 +31,7 @@ const app = initializeApp(firebaseConfig);
 //   Telefon uygulaması da sayfayı gloxorg.com'dan açtığı için AYNI anahtar orada da çalışır.
 //   ANAHTAR: Google Cloud → reCAPTCHA → "site anahtarı" (gizli DEĞİL, herkese açık kimlik). Boşsa App Check hiç başlatılmaz
 //   (bugünkü gibi çalışır). Anahtar girilince Firebase → App Check'te istekler "doğrulandı" görünmeli; ondan sonra kilit açılabilir.
-const APP_CHECK_ANAHTAR = "";
+const APP_CHECK_ANAHTAR = "6LfjWE8uAAAAAPEO-HTeSAiDGFhBVMfGZ28EYdsU"; // Google Cloud → Fraud Defense → "GLOXORG web" (23 Ara 2026)
 if (APP_CHECK_ANAHTAR) {
   import("firebase/app-check").then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => {
     try { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APP_CHECK_ANAHTAR), isTokenAutoRefreshEnabled: true }); } catch (e) {}
