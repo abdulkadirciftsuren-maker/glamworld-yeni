@@ -25,6 +25,19 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
+// 🛡️ APP CHECK (23 Ara 2026): Google, Firebase AI Logic'te (Gloxoo doğal sesi, Gloxoo resimleri, "Üstümde Dene") App Check
+//   kilidini 21 OCAK 2027'de OTOMATİK yeniden açacak; App Check kurulu değilse o istekler REDDEDİLİR (5 Kas'ta yaşandı:
+//   "Firebase App Check token is invalid"). Burada site, isteklerine reCAPTCHA Enterprise ile "gerçek GLOXORG sitesi" kanıtı ekler.
+//   Telefon uygulaması da sayfayı gloxorg.com'dan açtığı için AYNI anahtar orada da çalışır.
+//   ANAHTAR: Google Cloud → reCAPTCHA → "site anahtarı" (gizli DEĞİL, herkese açık kimlik). Boşsa App Check hiç başlatılmaz
+//   (bugünkü gibi çalışır). Anahtar girilince Firebase → App Check'te istekler "doğrulandı" görünmeli; ondan sonra kilit açılabilir.
+const APP_CHECK_ANAHTAR = "";
+if (APP_CHECK_ANAHTAR) {
+  import("firebase/app-check").then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => {
+    try { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APP_CHECK_ANAHTAR), isTokenAutoRefreshEnabled: true }); } catch (e) {}
+  }).catch(() => {});
+}
+
 // Oturum KALICI: tarayıcı kapanıp açılsa / sayfa yenilense / arka plandan dönülse bile site seni hatırlar.
 // getAuth ZATEN kalıcı (IndexedDB) oturumla başlar. ⛔ Eskiden buraya EK bir setPersistence(browserLocalPersistence)
 // konmuştu; bu async çağrı, sayfa YENİLENİRKEN (her güncelleme sonrası) oturumu bir an "yok" gösterip kullanıcıyı
