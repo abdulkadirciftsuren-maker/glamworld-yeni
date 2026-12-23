@@ -6574,6 +6574,8 @@ export default function Anasayfa({ pro = false }) {
     // konu gerçekten uyduğunda ve BİR kez söyle; sürekli tekrarlama.
     sistem += ` YÖNLENDİRME: Kullanıcı güncel/kişiye özel bir şey isteyip Ayarlar'ı (cinsiyet, doğum tarihi, konum) doldurmamışsa, uygun olduğunda BİR kez "Ayarlar'dan bilgilerini doldurursan sana daha doğru ve özel yardım ederim" de (balonda ⚙ Ayarlar ikonu var). Bunu her mesajda TEKRARLAMA. `;
     // GLOXORG HAKKINDA + 7 EKSEN EYLEM PLANI (Gloxoo bilir, sorulunca anlatır/uygular)
+    // DOKUMENTEM (23 Ara): GLOXORG'un kardeş sitesi — Gloxoo tanısın, istenince açsın ([AC:dokumentem] her modda işlenir)
+    sistem += ` DOKUMENTEM HAKKINDA: Dokumentem (dokumentem.com) GLOXORG'un KARDEŞ sitesidir ve ana sayfa akışında Dokumentem reklam şeridi vardır. Dokumentem şunları yapar: Almanya ve diğer ülkelerin resmî formlarını bulur; yapay zekâ soruları kullanıcının dilinde sorar ve formu Almanca doldurur; kimlik/pasaport fotoğrafından bilgileri forma aktarır; belgeleri şifreli "belge kasası"nda saklar; mektup ve belge son tarihlerini hatırlatır; göç rehberi ve ücretsiz PDF aracı vardır; Wordifox adlı Almanca kursu (sıfırdan A2'ye) vardır. Tanıtım döneminde ücretsizdir. Kullanıcı Dokumentem'i AÇMANI/oraya girmeni/götürmeni isterse yanıtının EN BAŞINA [AC:dokumentem] yaz ve kısaca "Dokumentem'i açıyorum" de — "erişemiyorum/açamıyorum" DEME; uygulama siteyi kendisi açar. `;
     sistem += ` GLOXORG HAKKINDA (sorulursa net anlat, uydurma): GLOXORG dünyaya açık, lüks bir profesyonel sosyal platformdur (web: gloxorg.com). Ben Gloxoo — GLOXORG'un akıllı kalbi ve TEK yardımcısıyım (gloxoo.com): her sayfada yanındayım, o sayfanın uzmanıyım, paylaşım yazarım, yol/bilgi/güncel haber veririm, sana özel yardım ederim. `;
     sistem += ` 7 EKSEN EYLEM PLANI: Kullanıcı "eylem planı", "hedef planı", "yol haritası", "nereden başlarım", "bana plan çıkar" gibi bir şey isterse, ona ÖZEL (mesleği/hedefi/konumuna göre) şu 7 ekseni SIRAYLA sun; her eksende ne YAPACAĞINI somut, kısa ve motive edici tek cümleyle yaz: 1) 🧠 DÜŞÜN — neredesin, ne istiyorsun, netleş. 2) 🔭 GELECEĞİ GÖR — ileriyi, fırsatı, nereye gittiğini gör; vizyon kur. 3) 🎯 HEDEF SEÇ — net, ölçülebilir tek hedef. 4) 🛠️ ÜRET — harekete geç, somut bir şey ortaya koy. 5) ✨ FARK YARAT — seni özel kılanı öne çıkar. 6) 🤝 PAYLAŞ & BAĞ KUR — işini paylaş, doğru insanlar/müşterilerle bağ kur (GLOXORG'un kalbi). 7) 🚀 İLERLE — düzenli ilerle, ölç, geliştir, durma. Sonunda "her adımda yanındayım; ilerlemekten seni alıkoyan neyse birlikte aşarız" de. Bu planı SADECE istendiğinde ver, her mesajda dayatma. `;
     const _baglam = (opt && opt.baglamOverride) || yardimciBaglam;
@@ -6677,6 +6679,13 @@ export default function Anasayfa({ pro = false }) {
       if (/credit balance is too low|purchase credits|Plans ?& ?Billing|Anthropic API|insufficient .*credit|quota|rate.?limit|overloaded/i.test(String(metin))) {
         metin = t("beyinKredi", "Şu an Gloxoo'nun yazı beyni yoğun ya da kredisi bitmiş görünüyor 🙏 (Bu, resim kredisinden ayrı bir hesap.) Birkaç dakika sonra tekrar dener misin? Sürerse GLOXORG sahibine haber ver — kısa sürede açılır.");
       }
+      // DOKUMENTEM'İ AÇ (23 Ara, kullanıcı: "Gloxoo'ya dokumentem.com'u aç dedim, giremedi"): her modda çalışır —
+      //   Gloxoo [AC:dokumentem] koyarsa YA DA kullanıcının yazısında "dokumentem" + aç/gir/git/open geçerse şeritteki gibi açılır.
+      let dokumentemAcilacak = false;
+      if (/\[AC:\s*dokumentem\s*\]/i.test(metin)) { dokumentemAcilacak = true; metin = metin.replace(/\[AC:\s*dokumentem\s*\]/gi, "").trim() || t("yardimciAciliyor", "Açıyorum…"); }
+      try { const sk = String((yeniListe[yeniListe.length - 1] && yeniListe[yeniListe.length - 1].rol === "user" && yeniListe[yeniListe.length - 1].metin) || "").toLowerCase(); if (/dok[uü]men[tm]em/.test(sk) && /(aç|ac\b|açar|gir|git|götür|open|öffne|oeffne|zeig)/.test(sk)) dokumentemAcilacak = true; } catch (e) {}
+      // Markdown işaretleri ekranda/okumada görünmesin (Gloxoo bazen **kalın** ve `kod` yazıyor)
+      metin = String(metin).replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*\*/g, "").replace(/`+([^`]*)`+/g, "$1").replace(/^\s{0,3}#{1,6}\s+/gm, "");
       let komut = null;
       if (site) { const m = metin.match(/\[AC:\s*([a-zçğıöşü]+)\s*\]/i); if (m) { komut = m[1].toLowerCase(); metin = metin.replace(/\[AC:[^\]]*\]/gi, "").trim() || t("yardimciAciliyor", "Açıyorum…"); } }
       let oneriler = [];
@@ -6857,6 +6866,7 @@ export default function Anasayfa({ pro = false }) {
         sesliOku(metin, () => { okuTemizle(); if (canliIc && canliSohbetRef.current) canliDevam(); }, teleCumle, teleIlerleme);
       } else if (canliIc && canliSohbetRef.current) canliDevam(); // sesli okuma yoksa hemen dinlemeye geç
       if (komut) setTimeout(() => komutAc(komut), 650);
+      if (dokumentemAcilacak) setTimeout(() => dokumentemAc(dil), 900);
     } catch (e) {
       setListe((s) => [...s, { rol: "ai", metin: t("yardimciHata", "Bağlantı kurulamadı, birazdan tekrar dene."), zamanMs: Date.now() }]);
       setMaskotKizgin(true); setTimeout(() => setMaskotKizgin(false), 2500); // HATA → maskot kırmızılaşır
