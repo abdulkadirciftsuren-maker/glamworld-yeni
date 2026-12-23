@@ -74,8 +74,9 @@
   - Play'in "bir sonraki yayın için" önerileri (uçtan uca ekran + eski komutlar) bir sonraki sürümde düzeltildi (Kasım 2026).
 - **Yasal adres:** Ukrayna adresi (doğrulanmış; inceleme bitene kadar değiştirmiyoruz). İletişim tel: Ukrayna numarası (kullanıcıda).
 - **⏰ YAPILACAK BEYANLAR (yapılmazsa uygulama Play'den KALDIRILIR):**
-  - **Satıcı (tüccar) durumu beyanı — SON GÜN 1 ŞUBAT 2027.** Hesabı yönet → Hesap ayrıntıları → Hakkınızda → Satıcı durumu.
-    (Satıcı seçilirse telefon + adres Play'de herkese açık görünür. Para kazanılmıyorsa "satıcı değilim" denebilir — birlikte karar verilecek.)
+  - **✅ Satıcı (tüccar) durumu beyanı — 23 Ara 2026 YAPILDI: "Tacir olmayan" (satıcı değil).** Onay e-postası geldi. Hesap başına bir kez; GLOXORG + ileride Bebelumo vb. hepsini kapsar. Herkese açık: ad + ülke (Ukrayna) + geliştirici e-postası; adres/telefon GÖRÜNMEZ.
+    ⚠️ Herhangi bir uygulamadan Play üzerinden para kazanılmaya başlanmadan ÖNCE "Satıcıyım"a çevrilmeli (Hesap ayrıntıları → Satıcı durumunu güncelle; telefon + adres açık olur, şirket/vergi kaydı gerekir).
+    ⚠️ GLOXORG'daki "Kırmızı Pırlanta Üyelik 10€/ay" ekranı (ProfesyonelForm.js odemeAltSistem: PayPal/kart) gerçek ödeme ALMIYOR (onaylayınca parasız açılıyor). Gerçek ödeme açılacaksa Play uygulamasında dijital üyelik SADECE Google Play Billing ile satılabilir (PayPal/kart Play politikasına aykırı).
   - **✅ Tam konum (ACCESS_FINE_LOCATION) beyanı — 23 Ara 2026 GÖNDERİLDİ** (son gün 28 Oca 2027). İşaretlenenler: Yakın çevrede ara, Tek seferlik konum paylaşımı, Kullanıcı tarafından konum etiketleme, Navigasyon. Gerekçe İngilizce (yakındaki profesyoneller haritada mesafeye göre + yol tarifi; paylaşıma/sohbete tam yer; arka planda toplanmaz). Durum: Yayın özeti → "İncelenmekte". Google sorun bildirirse e-posta gelir.
 
 ### 7. HERE — Adres bulma (harita adres servisi)
@@ -104,7 +105,7 @@
 | **Her ayın 1'i** | Hetzner bakiyesi + Anthropic kredisi + Gemini bakiyesi kontrol |
 | **28 Aralık 2026** | App Check: Firebase AI Logic "onaylanmış talepler" oranını kontrol et (kurulum 23 Ara'da yapıldı) |
 | **10 Kas 2026** | Play'e 2.0.25 + tam ekran intent beyanı gönderildi (inceleme bekleniyor) |
-| **10 Ocak 2027** | Play: **satıcı durumu beyanı** (son gün 1 Şubat; öneri "satıcı değilim") — konum beyanı ✅ 23 Ara'da gönderildi |
+| ~~10 Ocak 2027~~ | ✅ Play satıcı beyanı (Tacir olmayan) + konum beyanı 23 Ara'da yapıldı |
 | **1 Haziran 2027** | Namecheap: **gloxorg.com yenile** (bitiş 4 Temmuz 2027) |
 
 ---
