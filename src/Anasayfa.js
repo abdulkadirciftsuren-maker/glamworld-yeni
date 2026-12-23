@@ -591,11 +591,22 @@ function _sesBol(metin) {
   // İLK parça KISA olsun (sadece ilk cümle) → ses hemen başlar; çok kısaysa bir sonrakiyle birleştir
   let ilk = cumleler.shift();
   while (ilk.length < 40 && cumleler.length) ilk += " " + cumleler.shift();
+  // 23 Ara (kullanıcı: "okuma geç geliyor, ilk cümle hemen başlasın"): ilk cümle UZUNSA (90+ harf) virgül/noktalı virgülden
+  //   (yoksa boşluktan) ikiye böl → ilk ses parçası en çok ~90 harf, Google sesi çok daha çabuk üretir.
+  if (ilk.length > 90) {
+    // Önce DOĞAL duraklama yeri (virgül vb.) 130 harfe kadar aranır; yoksa 90 harften önceki boşluktan kesilir
+    const on = ilk.slice(0, 130);
+    let kes = Math.max(on.lastIndexOf(", "), on.lastIndexOf("; "), on.lastIndexOf(": "), on.lastIndexOf(" — "), on.lastIndexOf(" - "));
+    if (kes < 25) kes = ilk.slice(0, 90).lastIndexOf(" ");
+    if (kes >= 25) { cumleler.unshift(ilk.slice(kes + 1).trim()); ilk = ilk.slice(0, kes + 1).trim(); }
+  }
   parcalar.push(ilk);
-  // Kalan cümleleri ~240 karakterlik parçalar halinde grupla (az istek, akıcı geçiş)
+  // Kalan cümleleri grupla: İKİNCİ parça da KISA (≤130 harf) → ilk cümle biterken hazır olur, arada boşluk kalmaz;
+  //   sonrakiler ~240 harf (önceki parça çalarken hazırlanmaya vakit var; az istek, akıcı geçiş).
   let birikim = "";
   for (const c of cumleler) {
-    if (birikim && (birikim.length + 1 + c.length) > 240) { parcalar.push(birikim); birikim = c; }
+    const sinir = parcalar.length < 2 ? 130 : 240;
+    if (birikim && (birikim.length + 1 + c.length) > sinir) { parcalar.push(birikim); birikim = c; }
     else birikim = birikim ? birikim + " " + c : c;
   }
   if (birikim) parcalar.push(birikim);
