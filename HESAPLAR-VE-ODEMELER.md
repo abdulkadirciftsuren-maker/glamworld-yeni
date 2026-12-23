@@ -54,6 +54,7 @@
 
 ### 4. Google Cloud / Firebase (proje `glamworld2`)
 - **⚠️ APP CHECK (5 Kas 2026):** Firebase → App Check → API'ler → **Firebase AI Logic** "Basic – erzwungen" (zorunlu) idi → Gloxoo doğal sesi ve "Üstümde Dene" isteklerini REDDEDİYORDU ("Firebase App Check token is invalid", 401; uygulamada "fetch-error"). Sitemizde App Check hiç kurulu değil. Kullanıcıyla **"Nicht erzwungen (nur Monitoring)"** yapıldı → tekrar çalışıyor.
+  - **✅ 23 Ara 2026 KURULDU (B509):** Google Cloud'da reCAPTCHA Enterprise API açıldı, site anahtarı "GLOXORG web" (`6LfjWE8uAAAAAPEO-HTeSAiDGFhBVMfGZ28EYdsU`, Web, gloxorg.com + auth.gloxorg.com) oluşturuldu, Firebase → App Check → Uygulamalar → web uygulamasına bağlandı (token 1 saat). Kod: src/firebase.js `APP_CHECK_ANAHTAR`. İlk ölçüm: Firestore onaylı %5. ⏰ 28 Ara'da AI Logic oranı yeniden kontrol edilecek. ⛔ "Erzwingen"e basılmadı — Google 21 Ocak'ta kendisi zorunlu yapacak. reCAPTCHA ayda 10.000 kontrole kadar ücretsiz.
   - **⏰ GOOGLE 21 OCAK 2027'DE KİLİDİ OTOMATİK YENİDEN AÇACAK.** O güne kadar App Check kurulmalı: web = reCAPTCHA Enterprise (Firebase'de web uygulamasını kaydet + site anahtarı + `initializeAppCheck` firebase.js), Android = Play Integrity (com.gloxorg.twa + com.gloxorg.app kaydı + uygulamaya App Check SDK). Hatırlatma: 7 Aralık 2026.
 - **Ne işe yarar:** Üyelik/giriş, veritabanı (gönderiler, mesajlar, profiller), fotoğraf depolama, bildirim gönderen sunucu programı.
 - **🎬 Video çevirici (10 Kas 2026):** Sunucu programı (videoCevir) videoları H.264 720p'ye çeviriyor (2 GB bellek, video başına ~10–60 sn). Firebase faturasına küçük bir ek getirir. Orijinal videolar silinmediği için depolama biraz büyür.
@@ -101,7 +102,7 @@
 | Ne zaman | Ne yapılacak |
 |---|---|
 | **Her ayın 1'i** | Hetzner bakiyesi + Anthropic kredisi + Gemini bakiyesi kontrol |
-| **7 Aralık 2026** | **App Check kurulumu** (Google 21 Ocak 2027'de AI Logic kilidini otomatik açacak → Gloxoo sesi/Üstümde Dene durur) |
+| **28 Aralık 2026** | App Check: Firebase AI Logic "onaylanmış talepler" oranını kontrol et (kurulum 23 Ara'da yapıldı) |
 | **10 Kas 2026** | Play'e 2.0.25 + tam ekran intent beyanı gönderildi (inceleme bekleniyor) |
 | **10 Ocak 2027** | Play: **satıcı durumu beyanı** (son gün 1 Şubat) + **konum beyanı** (son gün 27 Ocak) |
 | **1 Haziran 2027** | Namecheap: **gloxorg.com yenile** (bitiş 4 Temmuz 2027) |
