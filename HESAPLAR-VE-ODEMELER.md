@@ -122,6 +122,8 @@
 
 - **4 Ara 2026:** Google Play e-postası — 1 Ocak 2027'den itibaren uygulama içi satışlar için yeni vergi kategorileri (PTC: SAAS_IAP, GAMES_*; sadece ABD satışları). **Bizi etkilemiyor:** GLOXORG Play'de ücretsiz, Play üzerinden satılan ürün/abonelik YOK. İleride ücretli ders/hediye/üyelik Play'de satılırsa ürünlerin vergi kategorisi Play Console'da seçilir (vergi danışmanına sorulur).
 
+- **23 Ara 2026:** Dokumentem (Firebase dokumentem-2d80f) App Check/AI Logic kontrol edildi: App Check hiç kurulmamış, Firebase AI Logic KULLANILMIYOR → 21 Ocak zorunluluğu Dokumentem'i etkilemez. Fincanla ve Dokumentem web sitesi; Play beyanları onları ilgilendirmez.
+
 ## 🌐 Dokumenten.com (11 Kas 2026)
 - Kullanıcı AI Danışma Ofisi projesi için **Dokumenten.com** alan adını aldı.
 - **Kullanıcının BÜTÜN alan adları Namecheap'te** (11 Kas 2026, kullanıcı söyledi): Dokumenten.com, fincanla.com, bebelumo.com vb. Yenileme tarihleri Namecheap hesabında (Domain List) görünür — tarihler henüz buraya yazılmadı; kart/şifre bilgisi YAZILMAZ.
