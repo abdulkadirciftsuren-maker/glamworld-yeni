@@ -35,8 +35,10 @@ const app = initializeApp(firebaseConfig);
 const APP_CHECK_ANAHTAR = "6LfjWE8uAAAAAPEO-HTeSAiDGFhBVMfGZ28EYdsU"; // Google Cloud → Fraud Defense → "GLOXORG web" (23 Ara 2026)
 // 28 Ara 2026 (B510): Firebase ölçümü → AI Logic %0 onaylı: %72 "güncelliğini yitirmiş istemci" (App Check geç
 //   başlıyordu: ayrı dosyadan sonradan yükleniyordu) + %28 "yeniden kullanılan belirteç" (tekrar koruması aynı bileti
-//   ikinci kez kabul etmiyor). Çözüm: App Check artık sayfa açılır açılmaz (statik) başlıyor ve yapay zekâ istekleri
-//   her seferinde TEK KULLANIMLIK bilet alıyor (useLimitedUseAppCheckTokens, aşağıdaki getAI çağrılarında).
+//   ikinci kez kabul etmiyor). App Check artık sayfa açılır açılmaz (statik) başlıyor.
+//   ⛔ B516: B510'daki TEK KULLANIMLIK bilet (useLimitedUseAppCheckTokens) KALDIRILDI — Google bilet vermeyince (403) o yol
+//   isteği TAMAMEN durduruyordu ("Resim üretilemedi … appCheck/throttled", 24 saat kilit). Normal bilet yolunda bilet
+//   alınamazsa istek yine gider (kilit 21 Ocak'a kadar izleme modunda). Tekrar AÇMA; önce 403'ün sebebi çözülmeli.
 if (APP_CHECK_ANAHTAR) {
   try { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APP_CHECK_ANAHTAR), isTokenAutoRefreshEnabled: true }); } catch (e) {}
 }
@@ -259,7 +261,7 @@ function _filigranEkle(dataUrl) {
 // oran: "3:4" gibi resim oranı (B515, kullanıcı: "resim kare olmasın, normal doğal fotoğraf gibi dikey olsun").
 //   Verilmezse model kendi seçer (eskisi gibi). Oran ayarı reddedilirse aşağıda bir kez ORANSIZ tekrar denenir → resim asla gelmez olmaz.
 async function _resimDene(backend, istem, girdiResim, girdiResim2, oran) {
-  const ai = getAI(app, { backend, useLimitedUseAppCheckTokens: true });
+  const ai = getAI(app, { backend });
   const genCfg = { responseModalities: [ResponseModality.TEXT, ResponseModality.IMAGE] };
   if (oran) genCfg.imageConfig = { aspectRatio: oran };
   const model = getGenerativeModel(ai, { model: "gemini-2.5-flash-image", generationConfig: genCfg });
@@ -377,7 +379,7 @@ function _pcmToWav(base64Pcm, mimeType) {
 // Gloxoo'nun sesi artık sadece "gemini-3.8-flash-tts" (Google'ın önerdiği yeni model).
 const SES_MODELLERI = ["gemini-3.8-flash-tts"];
 async function _sesDene(backend, metin, sesAdi, modelAdi) {
-  const ai = getAI(app, { backend, useLimitedUseAppCheckTokens: true });
+  const ai = getAI(app, { backend });
   const model = getGenerativeModel(ai, {
     model: modelAdi,
     generationConfig: {
@@ -421,7 +423,7 @@ export async function gloxooSesUret(metin, dil, sesAdi) {
 // Not: Shazam gibi kesin PARMAK-İZİ değildir; yapay zekâ tanıdığı şarkıları bilir, bilmediğinde tahmin eder.
 // Resim/ses ile AYNI Google kurulumunu kullanır (ayrı hesap/anahtar gerekmez).
 async function _sesTaniDene(backend, base64Ses, mimeType) {
-  const ai = getAI(app, { backend, useLimitedUseAppCheckTokens: true });
+  const ai = getAI(app, { backend });
   const model = getGenerativeModel(ai, { model: "gemini-2.5-flash" });
   const soru = "Bu bir ses kaydidir. Icinde CALAN MUZIGI/SARKIYI tanimaya calis. Cevabini SADECE Turkce ver, kisa ve net. Taniyabiliyorsan tam su bicimde yaz: Sarki: <ad> — Sanatci: <isim>. Altina TEK cumle ekle (turu/ruh hali). Emin degilsen en olasi tahmini soyle ve sonuna (kesin degil) yaz. Icinde muzik yoksa sadece 'Muzik duyamadim, sesi biraz acip tekrar dene.' yaz.";
   const girisi = [{ inlineData: { data: base64Ses, mimeType: mimeType || "audio/webm" } }, { text: soru }];
