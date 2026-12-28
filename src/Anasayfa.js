@@ -582,6 +582,26 @@ function kelimeSayisi(metin) {
   if (!metin) return 0;
   return String(metin).trim().split(/\s+/).filter(Boolean).length;
 }
+// 🔇 TEK SES HATTI (B513, kullanıcı: "virgülde, noktada, sondaki ikonlarda ve konuşma bitince tak sesi çıkıyor").
+//   SEBEP: her ses parçası (cümle/virgül arası) ayrı <audio> ile çalınıyordu → telefon hoparlörü her parçada AÇILIP
+//   KAPANIYOR, bu da Samsung/Android'de "tak" diye duyuluyor (B511'deki yumuşak açılış sesin İÇİNDEKİ tıkı gidermişti,
+//   hoparlörün aç-kapa tıkını değil). ÇÖZÜM: Gloxoo'nun tüm ses parçaları HEP AÇIK kalan TEK bir ses hattından
+//   (AudioContext) geçer → hoparlör parçalar arasında ve konuşma sonunda KAPANMAZ. Hat henüz çalışmıyorsa (telefon
+//   izin vermediyse) o parça eskisi gibi doğrudan çalınır — ses ASLA kesilmez. Sayfa arka plana gidince hat uyur.
+let _gloxSesHatti = null;
+function gloxSesHattinaBagla(audio) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_gloxSesHatti) {
+      _gloxSesHatti = new AC();
+      try { document.addEventListener("visibilitychange", () => { try { if (document.hidden) _gloxSesHatti.suspend(); else _gloxSesHatti.resume(); } catch (e) {} }); } catch (e) {}
+    }
+    if (_gloxSesHatti.state !== "running") { try { _gloxSesHatti.resume(); } catch (e) {} return; } // bu parça doğrudan çalar; sonraki parçalar hatta girer
+    const kaynak = _gloxSesHatti.createMediaElementSource(audio);
+    kaynak.connect(_gloxSesHatti.destination);
+  } catch (e) {}
+}
 // GERÇEK SESİ HIZLI BAŞLATMAK İÇİN: metni cümlelere böl, ~220 karakterlik parçalar halinde grupla.
 // İlk parça kısa olduğu için hemen seslendirilip çalınır; kalanlar arkadan hazırlanır (bekleme çok azalır).
 function _sesBol(metin) {
@@ -6998,6 +7018,7 @@ export default function Anasayfa({ pro = false }) {
         }
         sesGetir(idx + 1); sesGetir(idx + 2);                         // SONRAKİ 2 parçayı şimdiden hazırla (3->2: aynı anda az istek → API takılıp cümle DÜŞÜRMESİN)
         const audio = new Audio(url);
+        gloxSesHattinaBagla(audio); // TEK ses hattı → parçalar arasında ve sonda hoparlör "tak" yapmaz (B513)
         try { audio.volume = 1; } catch (e) {} // ses EN YÜKSEK (kısık duyulma şikâyeti)
         // DAHA YAVAŞ + DOĞAL KONUŞ (kullanıcı: "çok hızlı konuşuyor"). preservesPitch → ses inceltmeden yavaşlar.
         try { audio.preservesPitch = true; audio.mozPreservesPitch = true; audio.webkitPreservesPitch = true; audio.playbackRate = gloxHizRef.current || 0.9; } catch (e) {}
