@@ -6915,6 +6915,12 @@ export default function Anasayfa({ pro = false }) {
         .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{1F1E6}-\u{1F1FF}]/gu, "")
         .replace(/[•★☆◆♦]/g, " ")
         .replace(/Gloxoo/gi, "Gloksu").replace(/GLOXORG/gi, "Gloksorg")
+        // 🔇 B518 (kullanıcının sesli ekran kaydı incelendi): büyük patlamalar ikonun ARDINDAN gelen BÜYÜK HARFLİ başlık + uzun
+        //   çizgide ("🧠 DÜŞÜN —", "🔭 GELECEĞİ GÖR —", "🎯 HEDEF SEÇ —") oluşuyordu. Okunan metinde (ekranda DEĞİL) büyük harfli
+        //   kelimeler normal yazıma çevrilir, uzun çizgi virgül olur → Google sesi bağırmaz/patlamaz, doğal duraklar.
+        .replace(/\p{Lu}{2,}(?:\s+\p{Lu}{2,})*/gu, (m) => { if (!/\p{Lu}{4,}/u.test(m)) return m; /* TC, AB, ABD gibi kısaltmalar harf harf okunsun */ const k = m.toLocaleLowerCase("tr-TR"); return k.charAt(0).toLocaleUpperCase("tr-TR") + k.slice(1); })
+        .replace(/\s*[—–]\s*/g, ", ").replace(/\s+-\s+/g, ", ")
+        .replace(/,\s*,/g, ",").replace(/([:;.!?])\s*,/g, "$1")
         .replace(/\s+/g, " ").trim();
       if (!temiz) { if (typeof onBitti === "function") onBitti(); return; }
       gloxSustur(); // önceki sesi (varsa) durdur
