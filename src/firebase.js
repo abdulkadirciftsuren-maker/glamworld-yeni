@@ -344,6 +344,19 @@ function _pcmToWav(base64Pcm, mimeType) {
     yaz(36, "data"); dv.setUint32(40, len, true);
     const pcm = new Uint8Array(buf, 44);
     for (let i = 0; i < len; i++) pcm[i] = bin.charCodeAt(i);
+    // 🔇 TIK SESİ YOK (B511, kullanıcı: "konuşurken ikonların üstüne gelince tak tak ses çıkarıyor"): ses parçaları
+    //   (cümleler) aniden başlayıp aniden bittiği için her parça geçişinde hoparlörde "tak" sesi oluyordu. Her parçanın
+    //   başına ve sonuna 20 ms yumuşak açılış/kapanış (fade) uygulanır → geçişler sessiz ve pürüzsüz.
+    try {
+      const ornekSay = Math.floor(len / 2), fade = Math.min(Math.floor(rate * 0.02), Math.floor(ornekSay / 2));
+      const sv = new DataView(buf, 44, ornekSay * 2);
+      for (let k = 0; k < fade; k++) {
+        const g = k / fade;
+        sv.setInt16(k * 2, Math.round(sv.getInt16(k * 2, true) * g), true);
+        const j = (ornekSay - 1 - k) * 2;
+        sv.setInt16(j, Math.round(sv.getInt16(j, true) * g), true);
+      }
+    } catch (e) {}
     let out = ""; const bytes = new Uint8Array(buf), yigin = 0x8000;
     for (let i = 0; i < bytes.length; i += yigin) out += String.fromCharCode.apply(null, bytes.subarray(i, i + yigin));
     return "data:audio/wav;base64," + btoa(out);
