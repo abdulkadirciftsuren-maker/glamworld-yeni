@@ -6987,8 +6987,17 @@ export default function Anasayfa({ pro = false }) {
         let sonuc = await sesGetir(idx);
         if (durduruldu) return;
         let url = (typeof sonuc === "string") ? sonuc : null;
+        // B521 (kullanıcı: "ilk konuşmada hata çıkıyor, ses yapay, ikinci üçüncüde düzeliyor"): İLK parça geçici bağlantı
+        //   kopmasıyla (fetch-error) düşünce HEMEN robot sesine geçiliyordu. Artık 0,8 sn sonra BİR KEZ taze denenir.
+        if (!url && idx === 0 && oncekiChar === 0 && !(sonuc && /permission|denied|quota|billing|unauthenticated/i.test(String(sonuc._hata || "")))) {
+          await new Promise((r) => setTimeout(r, 800));
+          if (durduruldu) return;
+          sesCache[0] = null; sonuc = await sesGetir(0);
+          if (durduruldu) return;
+          url = (typeof sonuc === "string") ? sonuc : null;
+        }
         if (!url) {
-          if (idx === 0 && oncekiChar === 0) {                        // İLK parça hiç gelmedi → tarayıcı sesine düş
+          if (idx === 0 && oncekiChar === 0) {                        // İLK parça (yeniden denemede de) gelmedi → tarayıcı sesine düş
             const h = (sonuc && sonuc._hata ? String(sonuc._hata) : "").toLowerCase();
             if (/permission|denied|invalid|401|403|quota|billing|not.?enabled|not found|access|api key|unauthenticated|resource.?exhausted/.test(h)) gercekSesKapaliRef.current = true;
             // 🔎 GEÇİCİ TEŞHİS (B444): doğal ses neden gelmiyor? (Gemini bakiyesi var ama 3 Kasım'dan beri hiç harcanmıyor → istek
