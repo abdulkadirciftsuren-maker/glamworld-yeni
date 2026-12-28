@@ -346,7 +346,13 @@ function _pcmToWav(base64Pcm, mimeType) {
     let rate = 24000; // Gemini TTS varsayılanı 24kHz, 16-bit, mono
     const m = /rate=(\d+)/i.exec(mimeType || ""); if (m) rate = parseInt(m[1], 10) || 24000;
     const bin = atob(base64Pcm);
-    const len = bin.length;
+    // 🔇 SESSİZ KUYRUK (B517, kullanıcı: "Hemen çiziyorum sana — sondaki her ikon için silah gibi ses"): ikonlar hep cümle
+    //   sonunda → tık, ses parçasının BİTTİĞİ anda oluşuyor (Gloxoo'yu yavaşlatan 0.9 hız ayarı parça sonunda sesi aniden
+    //   kesiyor; B513'te ses başka yoldan geçince bu tık silah sesine dönmüştü). Her parçanın BAŞINA 40 ms, SONUNA 150 ms
+    //   gerçek sessizlik eklenir → yavaşlatma sessizlikte biter, hoparlör sessizlikte kapanır; cümleler arası doğal kısa duraklama.
+    const basBos = Math.floor(rate * 0.04) * 2, sonBos = Math.floor(rate * 0.15) * 2;
+    const hamLen = bin.length - (bin.length % 2);
+    const len = basBos + hamLen + sonBos;
     const numCh = 1, bits = 16, blockAlign = numCh * bits / 8, byteRate = rate * blockAlign;
     const buf = new ArrayBuffer(44 + len);
     const dv = new DataView(buf);
@@ -356,13 +362,13 @@ function _pcmToWav(base64Pcm, mimeType) {
     dv.setUint32(24, rate, true); dv.setUint32(28, byteRate, true); dv.setUint16(32, blockAlign, true); dv.setUint16(34, bits, true);
     yaz(36, "data"); dv.setUint32(40, len, true);
     const pcm = new Uint8Array(buf, 44);
-    for (let i = 0; i < len; i++) pcm[i] = bin.charCodeAt(i);
+    for (let i = 0; i < hamLen; i++) pcm[basBos + i] = bin.charCodeAt(i); // baş/son sessizlik zaten 0
     // 🔇 TIK SESİ YOK (B511, kullanıcı: "konuşurken ikonların üstüne gelince tak tak ses çıkarıyor"): ses parçaları
     //   (cümleler) aniden başlayıp aniden bittiği için her parça geçişinde hoparlörde "tak" sesi oluyordu. Her parçanın
     //   başına ve sonuna 20 ms yumuşak açılış/kapanış (fade) uygulanır → geçişler sessiz ve pürüzsüz.
     try {
-      const ornekSay = Math.floor(len / 2), fade = Math.min(Math.floor(rate * 0.02), Math.floor(ornekSay / 2));
-      const sv = new DataView(buf, 44, ornekSay * 2);
+      const ornekSay = Math.floor(hamLen / 2), fade = Math.min(Math.floor(rate * 0.02), Math.floor(ornekSay / 2));
+      const sv = new DataView(buf, 44 + basBos, ornekSay * 2);
       for (let k = 0; k < fade; k++) {
         const g = k / fade;
         sv.setInt16(k * 2, Math.round(sv.getInt16(k * 2, true) * g), true);
