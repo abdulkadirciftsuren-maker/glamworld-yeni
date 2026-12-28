@@ -6864,7 +6864,7 @@ export default function Anasayfa({ pro = false }) {
         (async () => {
           // ZAMAN AŞIMI: resim 75 sn içinde gelmezse çemberi durdur, hata göster (ASLA sonsuz dönmesin).
           const zamanAsimi = new Promise((cz) => setTimeout(() => cz({ hata: t("resimZamanAsimi", "Resim zamanında gelmedi, tekrar dener misin?") }), 75000));
-          let sonuc; try { sonuc = await Promise.race([gloxooResimUret(resimIstem, girdiFoto), zamanAsimi]); } catch (e) { sonuc = { hata: (e && (e.message || e.name)) || "hata" }; }
+          let sonuc; try { sonuc = await Promise.race([gloxooResimUret(resimIstem, girdiFoto, undefined, false, false, "3:4"), zamanAsimi]) /* B515: telefonla çekilmiş normal fotoğraf gibi DİKEY 3:4 (9:16 kullanıcıya fazla uzun geldi) */; } catch (e) { sonuc = { hata: (e && (e.message || e.name)) || "hata" }; }
           // ESKİ ÇALIŞAN HAL: resim doğrudan base64 (data:) olarak durur → indire basınca NORMAL iner (galeriye).
           let ciktiUrl = (sonuc && sonuc.dataUrl) || "";
           // TEBRİK: doğru başlık + biraz uzun dua/dileği canvas ile resmin ÜSTÜNE bas (üreticinin yanlış yazısı yerine bizim doğru yazımız)

@@ -256,9 +256,13 @@ function _filigranEkle(dataUrl) {
 // örn. kişinin YÜZÜNÜ koruyarak istenen sahneyi kurar). YOKSA yalnız metinden yeni resim üretir.
 // girdiResim2: İKİNCİ referans görsel (örn. reklamdaki ELBİSE) — varsa modele 2. resim olarak verilir
 // → "1. fotoğraftaki kişiye 2. fotoğraftaki ürünü giydir" gibi. (Sanal Ayna'da reklamdaki ürünü üstünde deneme.)
-async function _resimDene(backend, istem, girdiResim, girdiResim2) {
+// oran: "3:4" gibi resim oranı (B515, kullanıcı: "resim kare olmasın, normal doğal fotoğraf gibi dikey olsun").
+//   Verilmezse model kendi seçer (eskisi gibi). Oran ayarı reddedilirse aşağıda bir kez ORANSIZ tekrar denenir → resim asla gelmez olmaz.
+async function _resimDene(backend, istem, girdiResim, girdiResim2, oran) {
   const ai = getAI(app, { backend, useLimitedUseAppCheckTokens: true });
-  const model = getGenerativeModel(ai, { model: "gemini-2.5-flash-image", generationConfig: { responseModalities: [ResponseModality.TEXT, ResponseModality.IMAGE] } });
+  const genCfg = { responseModalities: [ResponseModality.TEXT, ResponseModality.IMAGE] };
+  if (oran) genCfg.imageConfig = { aspectRatio: oran };
+  const model = getGenerativeModel(ai, { model: "gemini-2.5-flash-image", generationConfig: genCfg });
   const metin = (istem || "").toString().slice(0, 1200);
   let girisi;
   if (girdiResim && girdiResim.base64) {
@@ -271,10 +275,17 @@ async function _resimDene(backend, istem, girdiResim, girdiResim2) {
   }
   // ⏱️ ZAMAN AŞIMI: yapay zekâ 60 sn içinde cevap vermezse BEKLEMEYİ BIRAK (yoksa internet takılınca "hazırlıyor" sonsuza kadar kalıyordu).
   // Not: alttaki istek arka planda bitebilir ama biz beklemeyiz → kullanıcı ekranda takılı kalmaz, "tekrar dene" görür.
-  const sonuc = await Promise.race([
-    model.generateContent(girisi),
-    new Promise((_, ret) => setTimeout(() => ret(new Error("timeout: cevap 55 sn icinde gelmedi")), 55000)),
-  ]);
+  let sonuc;
+  try {
+    sonuc = await Promise.race([
+      model.generateContent(girisi),
+      new Promise((_, ret) => setTimeout(() => ret(new Error("timeout: cevap 55 sn icinde gelmedi")), 55000)),
+    ]);
+  } catch (e) {
+    // Oran ayarı yüzünden reddedildiyse (zaman aşımı değilse) bir kez ORANSIZ dene
+    if (oran && !/timeout/i.test(String((e && e.message) || ""))) return _resimDene(backend, istem, girdiResim, girdiResim2, "");
+    throw e;
+  }
   const resp = sonuc && sonuc.response;
   let parcalar = [];
   try { parcalar = (resp && resp.candidates && resp.candidates[0] && resp.candidates[0].content && resp.candidates[0].content.parts) || []; } catch (e) {}
@@ -290,7 +301,7 @@ async function _resimDene(backend, istem, girdiResim, girdiResim2) {
   } catch (e) {}
   throw new Error(neden === "guvenlik" ? "GUVENLIK: bu icerik yapay zeka tarafindan reddedildi" : "Resim gelmedi (modelin cevabinda gorsel yok)");
 }
-export async function gloxooResimUret(istem, girdiResim, girdiResim2, filigransiz, yaziSerbest) {
+export async function gloxooResimUret(istem, girdiResim, girdiResim2, filigransiz, yaziSerbest, oran) {
   // ÖNCE Gemini Developer API (kullanıcının kurduğu + kredi ekleyeceği yer), OLMAZSA Vertex AI.
   // filigransiz=true → ARA adım (örn. Sanal Ayna 2 aşamalı giydirme: 1. gövde+elbise) → filigran EKLENMEZ;
   // son adımda (yüz yerleştirme) filigran eklenir → çift filigran olmaz.
@@ -311,7 +322,7 @@ export async function gloxooResimUret(istem, girdiResim, girdiResim2, filigransi
     // Her yol için EN FAZLA 2 deneme; SADECE gerçek geçici hatada (503/500/overload) 1 kez hızlı tekrar dener.
     for (let deneme = 0; deneme < 2; deneme++) {
       try {
-        const url = await _resimDene(bk, istemTemiz, girdiResim, girdiResim2);
+        const url = await _resimDene(bk, istemTemiz, girdiResim, girdiResim2, oran);
         if (url) { if (filigransiz) return { dataUrl: url }; let fil; try { fil = await _filigranEkle(url); } catch (e) { fil = url; } return { dataUrl: fil || url }; }
         break; // resim gelmedi ama hata da yok → sonraki yola geç
       } catch (e) {
