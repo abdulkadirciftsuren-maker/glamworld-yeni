@@ -4763,6 +4763,16 @@ export default function Anasayfa({ pro = false }) {
   const reklamDerinlikRef = useRef(0);
   const reklamGeriRef = useRef(null);
   const reklamKatmanDegis = (d, geriFn) => { reklamDerinlikRef.current = d || 0; setReklamDerinlik(d || 0); reklamGeriRef.current = geriFn || null; };
+  // 🔇 PAYLAŞ PENCERESİ AÇILINCA GLOXOO SUSAR (B512, kullanıcı: "Gloxoo'nun verdiği fotoğrafı paylaşırken Paylaş sayfasında
+  //   bile susmuyor, birkaç saniyede bir ses çıkarıyor, rahatsız ediyor"). Paylaş penceresi nereden açılırsa açılsın
+  //   (Gloxoo resmi, menü, Reels) canlı dinleme + konuşma kapanır → telefonun ses tanıma bip'i döngüsü durur.
+  useEffect(() => {
+    if (!paylasAcik) return;
+    try { if (canliSohbetRef.current) { canliSohbetRef.current = false; setCanliSohbet(false); setDinliyor(false); } } catch (e) {}
+    try { if (recognitionRef.current) { recognitionRef.current.abort(); recognitionRef.current = null; } } catch (e) {}
+    try { if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") mediaRecorderRef.current.stop(); } catch (e) {}
+    try { gloxSustur(); } catch (e) {}
+  }, [paylasAcik]); // eslint-disable-line react-hooks/exhaustive-deps
   // KONUM AÇILINCA: (1) paylaşım AÇIKSA kendi ŞU ANKİ konumumu yaz (elle seçmek YOK, otomatik),
   // (2) arkadaşların TAZE konumu için listeyi yenile.
   useEffect(() => {
@@ -7320,8 +7330,14 @@ export default function Anasayfa({ pro = false }) {
   };
   // DÜĞMESİZ CANLI SOHBET — mikrofonu otomatik aç, KONUŞMA bitince (sessizlik) otomatik gönder, cevap ver, tekrar dinle
   // CANLI döngüde: AI sesli cevabı BİTENE kadar bekle, sonra tekrar dinle (onend'e güvenme — bazen tetiklenmiyordu → döngü ölüyordu)
+  // 🔇 UZUN SESSİZLİKTE DİNLEME KAPANIR (B512, kullanıcı: "mikrofon açıkken devamlı birkaç saniyede bir ses çıkarıyor").
+  //   Telefonun ses tanıması HER başlayışta kendi bip'ini çalar (tarayıcıdan susturulamaz); kullanıcı konuşmayınca dinleme
+  //   birkaç saniyede bir yeniden başlıyor → sürekli bip. Gloxoo sustuktan sonra 40 sn HİÇ söz gelmezse canlı dinleme
+  //   kapanır, kısa bir mesaj çıkar; kullanıcı konuşmak isteyince yeşil/ses düğmesine yeniden basar.
+  const canliSessizBasRef = useRef(0);
   const canliDevam = () => {
     if (!canliSohbetRef.current) return;
+    canliSessizBasRef.current = 0; // Gloxoo konuştu / canlı yeni açıldı → sessizlik sayacı baştan
     let bekle = 0, sessizTik = 0;
     const ti = setInterval(() => {
       if (!canliSohbetRef.current) { clearInterval(ti); return; }
@@ -7370,8 +7386,17 @@ export default function Anasayfa({ pro = false }) {
           kapat(); setDinliyor(false);
           if (dinlemeMolaRef.current) return;                             // ⏸ okuma molası → duyulanı (Gloxoo'nun kendi sesi olabilir) GÖNDERME, sadece dur (okuma bitince canliDevam yeniden dinletir)
           const tx = tekrarSil((birikmis || "").trim());
-          if (tx && canliSohbetRef.current) { bosSesRef.current = 0; yardimciGonder(tx, { canli: true, kameraKare: kameraModRef.current ? kameraKare() : null }); }
-          else if (canliSohbetRef.current && !gloxKonusuyor()) canliDinle(); // hiç kelime gelmediyse tekrar dinle
+          if (tx && canliSohbetRef.current) { canliSessizBasRef.current = 0; bosSesRef.current = 0; yardimciGonder(tx, { canli: true, kameraKare: kameraModRef.current ? kameraKare() : null }); }
+          else if (canliSohbetRef.current && !gloxKonusuyor()) {
+            if (!canliSessizBasRef.current) canliSessizBasRef.current = basT;
+            if (Date.now() - canliSessizBasRef.current > 40000) { // 40 sn hiç söz yok → dinlemeyi kapat (bip döngüsü biter)
+              canliSessizBasRef.current = 0;
+              canliSohbetRef.current = false; setCanliSohbet(false); setDinliyor(false);
+              setKucukMesaj(t("canliSessizKapandi", "Bir süredir ses gelmedi, mikrofonu kapattım. Konuşmak için ses düğmesine yeniden bas."));
+              return;
+            }
+            canliDinle(); // hiç kelime gelmediyse tekrar dinle
+          }
         };
         const molaKur = () => { if (molaTimer) clearTimeout(molaTimer); molaTimer = setTimeout(gonder, 3500); }; // 3.5 sn sessizlik → gönder (kullanıcı: "konuşurken/düşünürken sözümü kesiyor" → 2.8→3.5 sn: cümle ortasında durup daha uzun düşünebil, sözün kesilmesin; erken kesilse bile yeşil düğmeyle durdurup yeniden konuşabilirsin)
         const dongu = () => {
