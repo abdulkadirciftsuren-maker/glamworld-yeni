@@ -582,96 +582,6 @@ function kelimeSayisi(metin) {
   if (!metin) return 0;
   return String(metin).trim().split(/\s+/).filter(Boolean).length;
 }
-// 🔇 TEK SÜREKLİ SES AKIŞI (B519). KANIT (kullanıcının 2 sesli ekran kaydı dalga olarak incelendi): patlamalar TAM OLARAK
-//   bir ses parçasının BİTTİĞİ anda (7.98 / 13.91 / 29.30 sn = parça geçişleri, 35.73 = son parça sonu); konuşma başında YOK.
-//   Yani telefon her <audio> parçasını kapatırken ses akışını kapatıyor → Samsung'da "kurşun" sesi. İçerikle (ikon/büyük harf/
-//   sessizlik) ilgisi yok (B511/B517/B518 bu yüzden yetmedi). ÇÖZÜM: parçalar ayrı <audio> yerine HEP AÇIK tek AudioContext'te
-//   arka arkaya çalınır (akış kapanmaz). Yavaşlatma (0.9) tarayıcının preservesPitch'i olmadığı için burada ses İNCELMEDEN/
-//   KALINLAŞMADAN "zaman esnetme" (WSOLA) ile yapılır. Akış henüz açılamıyorsa (ilk dokunuştan önce) ESKİ <audio> yolu kullanılır.
-//   ⚠️ B513'teki "MediaElementSource" denemesi (patlamayı artırmıştı) BU DEĞİL; burada <audio> hiç kullanılmaz, ham ses çalınır.
-let _gloxAkis = null;
-function gloxAkisAl() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!_gloxAkis) {
-      _gloxAkis = new AC();
-      const uyandir = () => { try { if (_gloxAkis && _gloxAkis.state !== "running" && !document.hidden) _gloxAkis.resume(); } catch (e) {} };
-      ["pointerdown", "touchend", "keydown", "click"].forEach((o) => { try { document.addEventListener(o, uyandir, true); } catch (e) {} });
-      try { document.addEventListener("visibilitychange", () => { try { if (document.hidden) _gloxAkis.suspend(); else _gloxAkis.resume(); } catch (e) {} }); } catch (e) {}
-    }
-    return _gloxAkis;
-  } catch (e) { return null; }
-}
-// Sayfa açılınca akışı hazırla → kullanıcının İLK dokunuşunda kendiliğinden açılır; Gloxoo konuşurken hazır bekler.
-try { if (typeof window !== "undefined") setTimeout(gloxAkisAl, 0); } catch (e) {}
-// ZAMAN ESNETME (WSOLA): sesi PERDESİNİ değiştirmeden yavaşlatır/hızlandırır (oran<1 → yavaş). 24 kHz konuşma için.
-function gloxZamanEsnet(x, oran, sr) {
-  if (!oran || Math.abs(oran - 1) < 0.01) return x;
-  const N = Math.round(sr * 0.03), Hs = N >> 1, Ha = Math.max(1, Math.round(Hs * oran)), d = Math.round(sr * 0.008);
-  const cikLen = Math.ceil(x.length / oran) + 2 * N;
-  const out = new Float32Array(cikLen), ws = new Float32Array(cikLen), pen = new Float32Array(N);
-  for (let i = 0; i < N; i++) pen[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
-  let onceki = 0;
-  for (let k = 0; ; k++) {
-    const s = k * Hs, a = Math.round(k * Ha);
-    if (a + N + d >= x.length || s + N >= cikLen) break;
-    let en = a;
-    if (k > 0) {
-      const hedef = onceki + Hs; let enIyi = -Infinity;
-      if (hedef + Hs < x.length) {
-        for (let dl = -d; dl <= d; dl++) {
-          const b = a + dl; if (b < 0) continue;
-          let t = 0; for (let i = 0; i < Hs; i += 2) t += x[b + i] * x[hedef + i];
-          if (t > enIyi) { enIyi = t; en = b; }
-        }
-      }
-    }
-    for (let i = 0; i < N; i++) { out[s + i] += pen[i] * x[en + i]; ws[s + i] += pen[i]; }
-    onceki = en;
-  }
-  const L = Math.min(cikLen, Math.round(x.length / oran));
-  const y = new Float32Array(L);
-  for (let i = 0; i < L; i++) y[i] = ws[i] > 1e-3 ? out[i] / ws[i] : 0;
-  return y;
-}
-// <audio> gibi davranan oynatıcı (mevcut zincir kodu DEĞİŞMEDEN kullanır): play/pause/paused/ended/duration/currentTime
-//   + onplay/ontimeupdate/onended/onerror/onloadedmetadata. Bizim ürettiğimiz WAV (data:audio/wav) değilse ya da akış
-//   çalışmıyorsa NORMAL new Audio(url) döner (eski yol).
-function gloxSesOyuncu(url) {
-  const ac = gloxAkisAl();
-  if (!ac || ac.state !== "running" || !/^data:audio\/wav;base64,/.test(String(url || ""))) return new Audio(url);
-  try {
-    const bin = atob(String(url).split(",")[1] || "");
-    const sr = (bin.charCodeAt(24) | (bin.charCodeAt(25) << 8) | (bin.charCodeAt(26) << 16)) || 24000;
-    const say = Math.floor((bin.length - 44) / 2);
-    const ham = new Float32Array(say);
-    for (let i = 0; i < say; i++) { let v = bin.charCodeAt(44 + 2 * i) | (bin.charCodeAt(45 + 2 * i) << 8); if (v >= 32768) v -= 65536; ham[i] = v / 32768; }
-    const o = { paused: true, ended: false, duration: say / sr, currentTime: 0, volume: 1, playbackRate: 1, preservesPitch: true, src: url,
-      onplay: null, ontimeupdate: null, onended: null, onerror: null, onloadedmetadata: null };
-    let kaynak = null, iv = null, t0 = 0, oran = 1, bitti = false;
-    const temizle = () => { try { clearInterval(iv); } catch (e) {} iv = null; };
-    setTimeout(() => { try { if (typeof o.onloadedmetadata === "function") o.onloadedmetadata(); } catch (e) {} }, 0);
-    o.play = () => {
-      try {
-        if (ac.state !== "running") { try { ac.resume(); } catch (e) {} }
-        oran = Number(o.playbackRate) || 1;
-        const veri = gloxZamanEsnet(ham, oran, sr);
-        const tampon = ac.createBuffer(1, Math.max(1, veri.length), sr);
-        tampon.getChannelData(0).set(veri);
-        const g = ac.createGain(); g.gain.value = Math.max(0, Math.min(1, Number(o.volume) || 1));
-        kaynak = ac.createBufferSource(); kaynak.buffer = tampon; kaynak.connect(g); g.connect(ac.destination);
-        kaynak.onended = () => { if (bitti) return; bitti = true; temizle(); o.paused = true; o.ended = true; o.currentTime = o.duration; try { if (typeof o.onended === "function") o.onended(); } catch (e) {} };
-        t0 = ac.currentTime; kaynak.start(); o.paused = false;
-        try { if (typeof o.onplay === "function") o.onplay(); } catch (e) {}
-        iv = setInterval(() => { o.currentTime = Math.min(o.duration, (ac.currentTime - t0) * oran); try { if (typeof o.ontimeupdate === "function") o.ontimeupdate(); } catch (e) {} }, 100);
-        return Promise.resolve();
-      } catch (e) { return Promise.reject(e); }
-    };
-    o.pause = () => { bitti = true; temizle(); o.paused = true; try { if (kaynak) { kaynak.onended = null; kaynak.stop(); } } catch (e) {} };
-    return o;
-  } catch (e) { return new Audio(url); }
-}
 // GERÇEK SESİ HIZLI BAŞLATMAK İÇİN: metni cümlelere böl, ~220 karakterlik parçalar halinde grupla.
 // İlk parça kısa olduğu için hemen seslendirilip çalınır; kalanlar arkadan hazırlanır (bekleme çok azalır).
 function _sesBol(metin) {
@@ -7093,7 +7003,7 @@ export default function Anasayfa({ pro = false }) {
           if (!url) { sesGetir(idx + 1); tarayiciParcaOku(parcalar[idx], oncekiChar, uzun[idx], () => { if (durduruldu) return; oncekiChar += uzun[idx]; oynatSira(idx + 1); }); return; }
         }
         sesGetir(idx + 1); sesGetir(idx + 2);                         // SONRAKİ 2 parçayı şimdiden hazırla (3->2: aynı anda az istek → API takılıp cümle DÜŞÜRMESİN)
-        const audio = gloxSesOyuncu(url); // B519: tek sürekli ses akışı (parça geçişinde/sonda "kurşun" sesi yok); olmazsa normal <audio>
+        const audio = new Audio(url);
         try { audio.volume = 1; } catch (e) {} // ses EN YÜKSEK (kısık duyulma şikâyeti)
         // DAHA YAVAŞ + DOĞAL KONUŞ (kullanıcı: "çok hızlı konuşuyor"). preservesPitch → ses inceltmeden yavaşlar.
         try { audio.preservesPitch = true; audio.mozPreservesPitch = true; audio.webkitPreservesPitch = true; audio.playbackRate = gloxHizRef.current || 0.9; } catch (e) {}
