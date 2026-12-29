@@ -4,6 +4,7 @@ import { dosyaVer } from "./dosyaVer";
 import { tebrikYaziBas, tebrikIstem, tekrarsizSec } from "./tebrikKart";
 import DokumentemSerit, { dokumentemAc } from "./DokumentemSerit";
 import HosGeldin, { HOSGELDIN_ANAHTAR, HOSGELDIN_MENU } from "./HosGeldin";
+import YeniYil, { yeniYilGosterilsinMi } from "./YeniYil";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail } from "firebase/auth";
@@ -1620,6 +1621,9 @@ export default function Anasayfa({ pro = false }) {
   const [hosGeldinAcik, setHosGeldinAcik] = useState(() => { try { return !localStorage.getItem(HOSGELDIN_ANAHTAR); } catch (e) { return false; } });
   const hosGeldinAcikRef = useRef(hosGeldinAcik); hosGeldinAcikRef.current = hosGeldinAcik; // Gloxoo karşılaması/Ekspert anlatımı bakar
   const hosGeldinKapat = () => { try { localStorage.setItem(HOSGELDIN_ANAHTAR, String(Date.now())); } catch (e) {} setHosGeldinAcik(false); };
+  // 2027 YENİ YIL KUTLAMASI (29 Ara, YeniYil.js): 26 Ara–10 Oca günde bir kez. İlk giriş tanıtımı açıksa o gün gösterilmez (üst üste binmesin).
+  const [yeniYilAcik, setYeniYilAcik] = useState(() => !hosGeldinAcik && yeniYilGosterilsinMi());
+  const yeniYilAcikRef = useRef(yeniYilAcik); yeniYilAcikRef.current = yeniYilAcik; // açıkken Gloxoo kendiliğinden konuşmaz
   const [profilAcik, setProfilAcik] = useState(false); // profil fotoğrafı penceresi (menüden AYRI)
   // AYARLAR penceresi (X gibi tam ayarlar) — Profilim/menüden açılır
   const [ayarlarAcik, setAyarlarAcik] = useState(false);
@@ -3005,7 +3009,7 @@ export default function Anasayfa({ pro = false }) {
       } catch (e) {}
       // 17 Ara: İLK GİRİŞ TANITIMI (HosGeldin) açıksa Gloxoo kendiliğinden KONUŞMAZ (kullanıcı: tanıtım çıkınca alttan
       //   Gloxoo konuşmaya başlıyor, üst üste biniyor). Tanıtım zaten siteyi anlatıyor; bu açılışta karşılama atlanır.
-      if (hosGeldinAcikRef.current) { karsilandiRef.current = true; try { localStorage.setItem("groxSonSurum", AKTIF_SURUM); } catch (e) {} return; }
+      if (hosGeldinAcikRef.current || yeniYilAcikRef.current) { karsilandiRef.current = true; try { localStorage.setItem("groxSonSurum", AKTIF_SURUM); } catch (e) {} return; }
       if (yeni) { karsilandiRef.current = true; try { maskotYeniUyeKarsila(); } catch (e) {} return; }
       // DÖNEN kullanıcı: Gloxoo SADECE YENİ SÜRÜMDE (güncelleme sonrası ilk açılış) konuşur.
       // Normal açılış/dolaşmada SESSİZ kalır — kullanıcı kendisi açıp konuşur (istek).
@@ -13161,6 +13165,7 @@ export default function Anasayfa({ pro = false }) {
       </nav>
 
       {/* KLASİK dar slayt menü — PORTAL ile body'ye. Arka KARARMAZ (şeffaf fon, dışına dokununca kapanır). Yükseklik = gerçek görünen ekran (--gercek-vh) → alt tuş çubuğu hesaba katılır, altta arka sızmaz. */}
+      {yeniYilAcik && createPortal(<YeniYil dil={dil} onKapat={() => setYeniYilAcik(false)} />, document.body)}
       {hosGeldinAcik && createPortal(
         <HosGeldin dil={dil} onKapat={hosGeldinKapat}
           onGloxoo={(yazi) => { setYardimciAcik(true); if (yazi) setYardimciYazi(yazi); }}

@@ -1,0 +1,56 @@
+/* 2027 YENİ YIL KUTLAMASI — canlı pembe-mor-kırmızı zemin (siyah YOK), kare köşeler, yazı kesilmez */
+.yy-fon{ position:fixed; inset:0; z-index:100450; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:manipulation;
+  background:radial-gradient(120% 90% at 50% 10%, #ff5fa2 0%, #d6246e 38%, #a3179f 72%, #7b2ff7 100%);
+  display:flex; justify-content:center; padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 18px); box-sizing:border-box; }
+.yy-tuval{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+.yy-kutu{ position:relative; width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; text-align:center; animation:yyGir .5s ease-out; }
+@keyframes yyGir{ from{ opacity:0; transform:scale(.96); } to{ opacity:1; transform:none; } }
+.yy-kapat{ position:absolute; top:0; inset-inline-end:0; width:44px; height:44px; border-radius:10px; border:2px solid rgba(255,255,255,.6);
+  background:rgba(255,255,255,.18); color:#fff; font-size:18px; font-weight:900; cursor:pointer; z-index:2; }
+.yy-marka{ margin-top:8px; font-family:'Cinzel','Playfair Display',Georgia,serif; font-weight:900; letter-spacing:4px; font-size:20px; color:#FFE27A;
+  text-shadow:0 2px 0 rgba(120,0,60,.5); }
+.yy-yil{ display:flex; gap:4px; margin-top:4px; font-family:'Playfair Display',Georgia,serif; font-weight:900; font-size:96px; line-height:1; }
+.yy-rakam{ display:inline-block; background:linear-gradient(180deg,#FFF6C8 0%,#FFD700 45%,#E8A400 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(120,0,60,.45)) drop-shadow(0 0 18px rgba(255,215,0,.75)); opacity:0; animation:yyDus .7s cubic-bezier(.3,1.5,.5,1) forwards, yyParla 2.4s ease-in-out 1.6s infinite; }
+@keyframes yyDus{ from{ opacity:0; transform:translateY(-120px) rotate(-12deg); } to{ opacity:1; transform:none; } }
+@keyframes yyParla{ 0%,100%{ filter:drop-shadow(0 4px 0 rgba(120,0,60,.45)) drop-shadow(0 0 14px rgba(255,215,0,.6)); } 50%{ filter:drop-shadow(0 4px 0 rgba(120,0,60,.45)) drop-shadow(0 0 30px rgba(255,240,150,1)); } }
+.yy-bas{ margin:8px 0 0; font-family:'Great Vibes','Dancing Script',Georgia,serif; font-weight:400; font-size:46px; line-height:1.1; color:#fff;
+  text-shadow:0 3px 0 rgba(120,0,60,.45), 0 0 16px rgba(255,255,255,.5); overflow-wrap:anywhere; }
+.yy-alt{ margin:8px 6px 0; font-size:17px; line-height:1.45; color:#FFF4D6; font-weight:600; overflow-wrap:anywhere; }
+.yy-sayac{ margin-top:16px; width:100%; }
+.yy-sayac-bas{ font-size:15px; font-weight:800; color:#FFE27A; letter-spacing:.5px; }
+.yy-sayac-kutular{ display:flex; justify-content:center; gap:8px; margin-top:8px; }
+.yy-sayac-kutu{ min-width:66px; padding:8px 6px; border-radius:10px; background:linear-gradient(180deg,#FFE680,#FFC21A); border:2px solid #fff3b0;
+  box-shadow:0 4px 0 #b8740a, 0 6px 16px rgba(80,0,40,.35); display:flex; flex-direction:column; align-items:center; }
+.yy-sayac-kutu b{ font-size:30px; line-height:1.05; color:#7a1240; font-variant-numeric:tabular-nums; }
+.yy-sayac-kutu span{ font-size:13px; font-weight:800; color:#7a1240; overflow-wrap:anywhere; }
+.yy-geldi{ margin-top:16px; padding:10px 18px; border-radius:12px; background:linear-gradient(180deg,#FFE680,#FFC21A); color:#7a1240; font-size:26px; font-weight:900;
+  box-shadow:0 4px 0 #b8740a; animation:yyZipla 1s ease-in-out infinite; }
+@keyframes yyZipla{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); } }
+.yy-dilekler{ display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin-top:18px; }
+.yy-dilek{ display:flex; align-items:center; gap:8px; padding:12px 10px; border-radius:12px; text-align:start; font-size:15px; font-weight:800; line-height:1.3;
+  color:#fff; border:2px solid rgba(255,255,255,.55); box-shadow:0 4px 12px rgba(60,0,40,.3); overflow-wrap:anywhere; opacity:0; animation:yyKart .5s ease-out forwards; }
+@keyframes yyKart{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+.yy-dilek-ik{ font-size:24px; flex:0 0 auto; }
+.yy-yesil{ background:linear-gradient(135deg,#22c46b,#0f9a6e); }
+.yy-mavi{ background:linear-gradient(135deg,#2f8cff,#2f5fe0); }
+.yy-turuncu{ background:linear-gradient(135deg,#ff9a2f,#f0612e); }
+.yy-mor{ background:linear-gradient(135deg,#b45cff,#7b3fe4); }
+.yy-btn{ margin-top:20px; padding:15px 30px; border-radius:12px; border:2px solid #fff6c8; cursor:pointer; font-size:20px; font-weight:900; color:#7a1240;
+  background:linear-gradient(180deg,#FFF09A,#FFC21A); box-shadow:0 5px 0 #b8740a, 0 10px 22px rgba(80,0,40,.4); max-width:100%; overflow-wrap:anywhere; }
+.yy-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #b8740a; }
+.yy-dokun{ margin-top:12px; font-size:14px; font-weight:700; color:#FFF4D6; opacity:.95; }
+@media (min-width:560px){
+  .yy-marka{ font-size:24px; }
+  .yy-yil{ font-size:130px; }
+  .yy-bas{ font-size:60px; }
+  .yy-alt{ font-size:20px; }
+  .yy-sayac-bas{ font-size:18px; }
+  .yy-sayac-kutu{ min-width:88px; }
+  .yy-sayac-kutu b{ font-size:40px; }
+  .yy-sayac-kutu span{ font-size:15px; }
+  .yy-dilek{ font-size:18px; padding:16px 14px; }
+  .yy-btn{ font-size:24px; }
+  .yy-dokun{ font-size:16px; }
+}
+@media (max-width:360px){ .yy-yil{ font-size:78px; } .yy-sayac-kutu{ min-width:58px; } .yy-sayac-kutu b{ font-size:26px; } }
